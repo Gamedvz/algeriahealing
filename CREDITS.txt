@@ -1,0 +1,37 @@
+SCREEFALL: SOUND CREDITS
+
+All recorded sounds are in the public domain (Creative Commons Zero, CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+They were cut, mixed and packed into js/sfx.js by tools/sound/build_sounds.py. Naming the makers is not required; here they are anyway.
+
+- Impact Sounds and RPG Audio by Kenney (www.kenney.nl): steps, blows, cloth, leather, blades
+- Warfork player voices by Team Forbidden (warfork.com, CC0 part of the game's assets): efforts, pain, falls, screams
+- "100 CC0 SFX", "100 CC0 SFX 2", "25 CC0 mud SFX", "40 CC0 water, splash and slime SFX", "75 CC0 breaking, falling and hit SFX" from OpenGameArt
+- "Organic Wooshes" micro pack
+  All of the above by way of github.com/lavenderdotpet/CC0-Public-Domain-Sounds
+- SFX Kit by Wyzowl (npm: @fastmotion/sfx), CC0
+- Freesound recordings, by way of the ESC-50 collection (each of these clips is CC0):
+- "medium heavey rain.wav" by Walter_Odington (http://www.freesound.org/people/Walter_Odington/sounds/26222/), CC0
+- "Crows_01.wav" by Q.K. (http://www.freesound.org/people/Q.K./sounds/56233/), CC0
+- "Blaffende hond2.wav" by zeshoog (http://www.freesound.org/people/zeshoog/sounds/59513/), CC0
+- "Song thrush (pevchiy drozd)" by urupin (http://www.freesound.org/people/urupin/sounds/122616/), CC0
+- "breathing_female.wav" by Kuroseishin (http://www.freesound.org/people/Kuroseishin/sounds/95567/), CC0
+- "winter wind 01a.aiff" by klangfabrik (http://www.freesound.org/people/klangfabrik/sounds/117504/), CC0
+- "FemaleLaughing.wav" by morningfrost (http://www.freesound.org/people/morningfrost/sounds/118487/), CC0
+- "Male Laughter.wav" by Eneasz (http://www.freesound.org/people/Eneasz/sounds/119459/), CC0
+- "Breathing_scared.wav" by Adam_N (http://www.freesound.org/people/Adam_N/sounds/166125/), CC0
+- "Fotsteg i p\xe5 v\xe5ta l\xf6v.wav" by Ryding (http://www.freesound.org/people/Ryding/sounds/94342/), CC0
+- "Fotsteg p\xe5 grus.wav" by Ryding (http://www.freesound.org/people/Ryding/sounds/94344/), CC0
+- "footsteps - gravel pavement.wav" by soundmary (http://www.freesound.org/people/soundmary/sounds/117627/), CC0
+- "footsteps woodland.wav" by soundmary (http://www.freesound.org/people/soundmary/sounds/117630/), CC0
+- "Thunder.wav" by chrscrwfrd18 (http://www.freesound.org/people/chrscrwfrd18/sounds/156993/), CC0
+- "binaural-birds-06-05-2013.flac" by dwareing (http://www.freesound.org/people/dwareing/sounds/187769/), CC0
+- "cheering and clapping crowd 2" by AlaskaRobotics (http://www.freesound.org/people/AlaskaRobotics/sounds/221567/), CC0
+
+THE FIVE PHRASES
+Generated speech, not a recording: Piper voice "ar_JO-kareem-medium", spelled sound by sound for the way the phrases are said in Algiers.
+The page of that voice does not state a licence for its training recordings. For a public release, replace the phrases with your own
+recordings (see "Your own voices" in README.md).
+
+MUSIC, countdown and the hiss of a slide are made live by js/audio.js.
+LETTERING: Fira Sans, SIL Open Font License 1.1, see OFL.txt.
