@@ -133,7 +133,7 @@ const CLOUD_H = {
   look(s, m) { s.look = m.look; if (s.wire) s.wire.send(m); else if (s.room) s.hear(s.host, m); },
   rnew(s, m) { if (s.room) s.room.leave(s.host); s.quit(); s.shut(); s.open(m); }, rjoin(s, m) { s.enter(m.code); }, rlist(s) { s.rooms(); },
   // one touch: into the first open room, or a new open one where AI runners fill the free places
-  rquick(s, m) { const L = s.list().filter(r => r.fmt === 'ffa').sort((a, b) => b.auto - a.auto || b.n - a.n); if (L.length) return s.enter(L[0].code); CLOUD_H.rnew(s, { fmt: 'ffa', track: m.track, open: true, ai: true, auto: true }); s.up({ t: 'note', m: 'You are the first. Others who press Quick play come here' }); },
+  rquick(s, m) { const L = s.list().filter(r => r.fmt === 'ffa').sort((a, b) => b.auto - a.auto || b.n - a.n); if (L.length) return s.enter(L[0].code); CLOUD_H.rnew(s, { fmt: 'ffa', track: m.track, open: true, ai: true, auto: true }); s.up({ t: 'note', m: 'You are the first. Others who play with people come here' }); },
   rleave(s) { if (s.wire) { s.wire.send({ t: 'rleave' }); s.quit(); s.up({ t: 'left' }); } else if (s.room) s.room.leave(s.host); },
   rinvite(s, m) { const r = Net.room; if (!r) return; s.ph.cast('lobby', 'inv', { to: String(m.tag), code: r.code, from: s.name, track: r.track, fmt: r.fmt }); s.up({ t: 'note', m: 'Invitation sent' }); },
 };

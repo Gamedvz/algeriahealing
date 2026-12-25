@@ -48,7 +48,7 @@ class GameAudio {
   }
   at(name, pos, v = 1, o) { const near = this.ear && pos && this.mine && Math.hypot(pos[0] - this.mine[0], pos[2] - this.mine[2]) < .6; return this.play(name, v, { pos: near ? null : pos, echo: .10, ...o }); }
   // everybody has a voice of his own: a man's or a woman's recording at his own pitch
-  who(id) { return { tarek: ['m', 1], ines: ['f', 1.02], mika: ['m', 1.09], suda: ['f', 1.13], jo: ['m', .94], bruno: ['m', .83], qahwi: ['m', .90], sosyala: ['m', 1.06], n97: ['m', 1.03], motaharrich: ['m', .87], own: ['m', .98], ownf: ['f', 1.06] }[id] || ['m', 1]; }
+  who(id) { return { tarek: ['m', 1], ines: ['f', 1.02], mika: ['m', 1.09], suda: ['f', 1.13], jo: ['m', .94], bruno: ['m', .83], qahwi: ['m', .90], sosyala: ['m', 1.06], n97: ['m', 1.03], motaharrich: ['m', .87], hamida: ['m', 1.08], mahdi: ['m', .97], othmani: ['m', .84], libiba: ['f', .98], own: ['m', .98], ownf: ['f', 1.06] }[id] || ['m', 1]; }
   reactAt(kind, id, pos, at = 0, v = .8) { const [g, k] = this.who(id), n = { surprise: 'gasp', yelp: 'pain', pain: 'pain', grunt: 'grunt', effort: 'effort', angry: 'angry', disgust: 'disgust', scream: 'scream', laugh: 'laugh' }[kind] || 'grunt'; this.at(g + '_' + n, pos, v, { rate: k * (kind === 'yelp' ? 1.2 : 1), at, echo: kind === 'scream' ? .5 : .16 }); }
   say(k, id, pos) { if (this.ctx) this.hush = this.ctx.currentTime + 1.7; if (this.own && this.own[k] && Save.d.set.own !== 0) { this.bank.own = this.own[k]; this.busy.own = 0; return this.at('own', pos, 1.25, { echo: .3 }); } const q = this.who(id)[1], f = this.who(id)[0] === 'f'; this.at('say' + k, pos, 1.25, { rate: f ? 1.2 * q : q, echo: .3 }); if (k === 5) this.at('bark', pos, .8, { rate: f ? 1.25 : q, at: .75, echo: .2 }); }
 

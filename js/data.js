@@ -6,6 +6,10 @@ const RUNNERS = [
   { id: 'sosyala', name: 'صوصياله', note: 'Everybody is a friend, and everybody gets out of the way. Quick, a little loose in bends.', perk: { speed: .5, grip: -.5 }, cost: 0, skin: '#c48f6a', hair: '#231813', st: { bulk: .92, hair: 'spike', shades: 1, watch: 1, no: '31' } },
   { id: 'n97', name: '97', note: 'Born in ninety-seven, runs like it. Holds the road, easier to push over.', perk: { grip: .6, balance: -.6 }, cost: 0, skin: '#b47f58', hair: '#15100d', st: { bulk: .98, hair: 'short', wear: 'band', no: '97' } },
   { id: 'motaharrich', name: 'متحرش', note: 'Always starts something on the road. Hard to shake off, slow to get going.', perk: { balance: .7, grip: .2, speed: -.9 }, cost: 0, skin: '#a8754f', hair: '#1a1310', st: { bulk: 1.09, sho: 1.03, arm: 1.07, jaw: 1.08, nose: 1.15, hair: 'short', beard: 1, scarf: 1, no: '48' } },
+  { id: 'hamida', name: 'حميده ستار', note: 'The street is the stage. Quick feet, easy to push.', perk: { speed: .6, balance: -.6 }, cost: 0, skin: '#c08c66', hair: '#1a1310', st: { bulk: .95, hair: 'spike', shades: 1, wear: 'band', watch: 1, no: '01' } },
+  { id: 'mahdi', name: 'حجي مهدي', note: 'Calm in every bend. Never the first off the line.', perk: { grip: .6, speed: -.6 }, cost: 0, skin: '#b27d56', hair: '#1b1411', st: { bulk: 1, jaw: 1.04, hair: 'short', beard: 1, scarf: 1, no: '07' } },
+  { id: 'othmani', name: 'حاج عثماني', note: 'Has seen every race in this town. Hard to knock over.', perk: { balance: .8, speed: -.8 }, cost: 0, skin: '#a9744f', hair: '#9a9a98', st: { bulk: 1.08, belly: .055, jaw: 1.05, nose: 1.15, hair: 'short', beard: 1, no: '62' } },
+  { id: 'libiba', name: 'ضرابة لبيبا', note: 'Small steps, strong arms. Holds the road and does not give way.', perk: { balance: .4, grip: .3, speed: -.7 }, cost: 0, skin: '#c99a76', hair: '#2a1a12', st: { bulk: .95, waist: .92, bust: .03, arm: 1.02, jaw: .93, nose: .9, hair: 'pony', no: '25' } },
   { id: 'tarek', name: 'Tarek Amrani', note: 'Grew up on desert scree. Hard to knock over, not the fastest.', perk: { balance: .6, speed: -.6 }, cost: 0, skin: '#a9744f', hair: '#1b1411', st: { bulk: 1, hair: 'short', beard: 1, scarf: 1, watch: 1, no: '21' } },
   { id: 'ines', name: 'Ines Ravel', note: 'Former slalom skier. Grips every bend, light to push.', perk: { grip: .7, balance: -.7 }, cost: 0, skin: '#d9a688', hair: '#5a3420', st: { bulk: .88, waist: .90, bust: .03, arm: .88, jaw: .92, nose: .85, hair: 'pony', wear: 'band', no: '70' } },
   { id: 'mika', name: 'Mika Halvorsen', note: 'Quickest legs on the hill. One good shove and he is down.', perk: { speed: .7, balance: -.7 }, cost: 1500, skin: '#e3b79b', hair: '#d8b56a', st: { bulk: .93, hair: 'spike', shades: 1, no: '44' } },
@@ -50,12 +54,14 @@ function ownLook(v) { v = v && typeof v === 'object' ? v : {}; const i = (k, n) 
 RUNNERS.push({ id: 'own', name: 'Your own', note: 'Made by you. No strong side and no weak one.', perk: {}, cost: 0, skin: SKINS[2], hair: HAIRC[0], st: { hair: 'short', no: '10' } });
 // the person behind a look: one of the list, or the one built from his own numbers
 function personOf(l) { const R = byId(RUNNERS, l.runner); if (R.id !== 'own') return R; const v = ownLook(l.own); return { ...R, name: v.n, skin: SKINS[v.s], hair: HAIRC[v.c], st: { ...BUILDS[v.b][1], hair: HAIRS[v.h][0], beard: v.d, shades: v.g, scarf: v.f, wear: v.w === 2 ? 'cap' : WEARS[v.w][0], back: v.w === 2 ? 1 : 0, no: String(v.o).padStart(2, '0') } }; }
+// the ones offered before a race with other people
+const MEET = ['hamida', 'mahdi', 'othmani', 'qahwi', 'n97', 'sosyala', 'libiba'];
 const personKey = l => l.runner === 'own' ? 'own' + JSON.stringify(ownLook(l.own)).replace(/"n":"[^"]*",/, '') : l.runner;
 const voiceId = l => !l ? 'tarek' : l.runner === 'own' ? ownLook(l.own).b === 4 ? 'ownf' : 'own' : l.runner;
 // a look from another phone: only things that exist
 function safeLook(l) { l = l && typeof l === 'object' ? l : {}; const has = (A, id) => A.some(x => x.id === id) ? id : A[0].id, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0, o = { runner: has(RUNNERS, l.runner), shoes: has(SHOES, l.shoes), outfit: has(OUTFITS, l.outfit), kit: int(l.kit, KITS.length), cap: int(l.cap, CAPS.length), shorts: int(l.shorts, SHORTS.length) }; if (o.runner === 'own') o.own = ownLook(l.own); return o; }
 function calcStats(runner, shoes, outfit) { const o = {}, L = [byId(RUNNERS, runner).perk, byId(SHOES, shoes).perk, byId(OUTFITS, outfit).perk]; for (const [k] of STATS) o[k] = Math.round(clamp(5 + L.reduce((a, p) => a + (p[k] || 0), 0), 1, 9) * 1000) / 1000; return o; }
-const VERSION = '10.2';
+const VERSION = '10.3';
 const buzz = p => { if (Save.d && Save.d.set.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* not allowed yet */ } };
 // what the old game charged, so that version 7 can pay it back
 const OLD = { bike: { pebble: 700, marmot: 1800, wadi: 2600, karst: 3200, swift: 4400, harrier: 5600, falaise: 7000, monolith: 8200, nightjar: 13000 }, part: [450, 1100, 2400], setup: 350, paint: [0, 0, 300, 500, 700, 1200], gloves: [0, 150, 150, 200, 200, 200], shoes: [0, 150, 150, 200, 200, 300] };

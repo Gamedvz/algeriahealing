@@ -84,14 +84,14 @@ Object.assign(Game.prototype, {
     }
     const e = Math.exp(-9 * dt); for (let i = 0; i < 3; i++) N.eo[i] *= e;
     if (P.finT != null && this.phase === 'race') { this.phase = 'finish'; this.pt = 0; this.time = P.finT; const p = this.place(P); P.celebrate = p <= 3 ? 1 : 0; this.audio && this.audio.finish(p <= 3); this.ui && this.ui.banner('Finished'); } else if (P.finT == null && this.phase === 'finish') { this.phase = 'race'; P.celebrate = 0; }
-    this.remotes(dt);
+    for (let i = 0; i < c.pt.length; i++) if (c.pt[i] > 0) c.pt[i] -= dt; this.remotes(dt);
   },
   // what I showed at each tick, to be compared with what the server says about it
   remember(P) { this.net.rec.set(P.m.s / 2, [P.c[0], P.c[1], P.c[2], P.v[0], P.v[1], P.v[2], P.state, P.bal, busy(i => P[ST_NUM[i]])]); },
   snapshot(m) {
-    const N = this.net, P = this.player, a = m.r[N.me], t = Net.now(); if (!a || !N.at) return; N.snaps++; N.heard = performance.now(); for (const e of m.e || []) P.ev(e.type, e);
+    const N = this.net, P = this.player, a = m.r[N.me], t = Net.now(); if (!a || !N.at) return; N.snaps++; N.heard = performance.now(); for (const e of m.e || []) { P.ev(e.type, e); if (e.type === 'pick' && e.i >= 0) this.core.pt[e.i] = 14; }
     this.racers.forEach((r, i) => { if (!i) return; const q = m.r[r.net], B = N.buf[i], ts = N.at + q[0] * 1000 / 60; if (B && ts <= B.t) return; N.buf[i] = { t: ts, a: q, old: B, at: t }; N.delay = lerp(N.delay, clamp(t - ts, 0, 900), .04); });
-    this.core.pt.fill(0); for (const i of m.pk) this.core.pt[i] = 1; if (m.x) this.fxq.push(...m.x); this.shotsFrom(m, t); P.draft = a[19]; if (a[17] && P.finT == null) P.finT = a[17];
+    if (m.x) this.fxq.push(...m.x); this.shotsFrom(m, t); P.draft = a[19]; if (a[17] && P.finT == null) P.finT = a[17];
     // on the phone that runs the server the answer can be half a step early: wait until I have got there myself
     if (a[0] > P.m.s / 2 && a[0] - P.m.s / 2 < 4) { if (m.f) N.early = m; } else this.compare(m);
   },

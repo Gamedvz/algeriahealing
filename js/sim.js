@@ -1,7 +1,7 @@
 'use strict';
 // SHARED RACE CORE. The phone, the multiplayer server and the leaderboard check all run exactly this code.
 // Input is sampled 60 times a second and packed into small integers; physics runs at 120 steps a second.
-const NETV = 14, TICK = 1 / 60, NOTHING = [0, 0, 0, 0];
+const NETV = 15, TICK = 1 / 60, NOTHING = [0, 0, 0, 0];
 // [steer, push, moves, action]  moves: 1 jump, 2 slide, 4 dodge left, 8 dodge right, 16 back to the trail. Actions are the numbers of ACTS
 function packInput(I) { return [Math.round(clamp(I.steer, -1, 1) * 127), Math.round(clamp(I.push, -1, 1) * 127), (I.jump ? 1 : 0) | (I.slide ? 2 : 0) | (I.dodge < 0 ? 4 : I.dodge > 0 ? 8 : 0) | (I.reset ? 16 : 0) , I.act | 0]; }
 const once = q => [q[0], q[1], q[2] & 3, 0];                    // a held packet: dodge, reset and actions fire only once
@@ -15,7 +15,9 @@ const saveState = r => [r.c.slice(), r.v.slice(), r.N.slice(), ST_NUM.map(k => +
 function loadState(r, s) { r.c = s[0].slice(); r.v = s[1].slice(); r.N = s[2].slice(); ST_NUM.forEach((k, i) => { r[k] = s[3][i]; }); ST_ANY.forEach((k, i) => { r[k] = s[4][i]; }); r.vault = s[5] ? s[5].slice() : null; r.m = { ...s[6] }; }
 
 class RaceCore {
-  constructor(track, racers, o = {}) { this.track = track; this.racers = racers; this.o = o; this.pt = track.picks.map(() => 0); for (const r of racers) { r.m = { s: 0, cp: 0, stuck: 0, lost: 0, far: 0 }; r.finT = null; } this.fight = new FightWorld(this); }
+  constructor(track, racers, o = {}) { this.track = track; this.racers = racers; this.o = o; const none = () => track.picks.map(() => 0), bots = none();
+    // what lies on the road is there for every player: only the one who took it has to wait until it comes back. The computer's runners share theirs
+    this.got = racers.map(r => r.isPlayer ? none() : bots); this.pt = this.got[0] || bots; for (const r of racers) { r.m = { s: 0, cp: 0, stuck: 0, lost: 0, far: 0 }; r.finT = null; } this.fight = new FightWorld(this); }
   // rolling start for a well-timed push
   launch(r) { r.v[0] += Math.sin(r.yaw) * 4; r.v[2] += Math.cos(r.yaw) * 4; }
   // one physics step for one runner; q is applied on the first of each pair
@@ -41,7 +43,8 @@ class RaceCore {
       for (const r of L) { let d = 0; if (r.state === 'run') for (const o of L) if (o !== r && o.state === 'run') { const q = o.c[2] - r.c[2]; if (q > 2 && q < 12 && Math.abs(o.c[0] - r.c[0] - r.v[0] / Math.max(4, r.v[2]) * q) < 1.1) d = 1; } r.draft = damp(r.draft, d && r.speed > 6 ? 1 : 0, d ? 2 : 4, dt); }
     }
     this.fight.step();
-    T.picks.forEach((p, i) => { if (this.pt[i] > 0) { this.pt[i] -= dt; return; } for (const r of L) { if (r.state !== 'run' || r.finT != null || Math.abs(r.c[2] - p.z) > .9 || Math.abs(r.c[0] - p.x) > .9 || r.c[1] - p.y > 2.4) continue; const n = ITEMN[p.k], s = n < 3 ? 'item' : 'pod'; if (r[s] === n || n < 3 && r.act && r.act !== 5 && r.act !== 6) continue; r[s] = n; this.pt[i] = 14; r.touched = true; r.ev('pick', { k: p.k }); break; } });
+    for (const g of new Set(this.got)) for (let i = 0; i < g.length; i++) if (g[i] > 0) g[i] -= dt;
+    T.picks.forEach((p, i) => { for (let q = 0; q < L.length; q++) { const r = L[q], g = this.got[q]; if (g[i] > 0 || r.state !== 'run' || r.finT != null || Math.abs(r.c[2] - p.z) > 1 || Math.abs(r.c[0] - p.x) > 1.6 || r.c[1] - p.y > 2.4) continue; const n = ITEMN[p.k], s = n < 3 ? 'item' : 'pod'; if (n < 3 && r.act && r.act !== 5 && r.act !== 6) continue; r[s] = n; g[i] = 14; r.touched = true; r.ev('pick', { k: p.k, i }); } });
   }
 }
 
