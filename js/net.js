@@ -1,7 +1,7 @@
 'use strict';
 // ONLINE PLAY, phone side. Sends button presses, predicts its own runner with the shared core, and lets the server correct it.
 // the address every copy of the game uses unless another one is entered. Empty: the player is asked for an invite
-const HOME_SERVER = '';
+const HOME_SERVER = 'algeria-is-healing.onrender.com';
 const Net = {
   st: 'off', ws: null, me: null, friends: [], asks: [], room: null, rooms: [], off: 0, offT: 0, rtt: 0, pings: [], tries: 0, invite: null, on: {}, sid: '',
   // cloud: players meet through Supabase (cloud.js). Otherwise a server of your own
