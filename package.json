@@ -1,0 +1,6 @@
+{
+  "name": "screefall-server",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server/server.js", "online": "node server/server.js --online" }
+}

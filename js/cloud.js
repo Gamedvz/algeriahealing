@@ -81,9 +81,9 @@ class CloudSock {
   up(m) { setTimeout(() => { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: JSON.stringify(m) }); }, 0); }
   card() { const N = Save.d.net; return { id: this.id, name: this.name, races: N.races, wins: N.wins, points: N.points }; }
   // what the others see of me in the lobby: my name, and my room when it is open
-  shout() { clearTimeout(this.sh); this.sh = setTimeout(() => { const r = this.room, o = r && r.open && r.phase === 'lobby' && r.seats.length < r.max; const v = { v: NETV, n: this.name, s: this.wire || r ? (r ? r.phase === 'lobby' : !(Net.G && Net.G.net)) ? 'in a room' : 'racing' : 'online', ...(o ? { r: { c: r.code, t: r.track, f: r.fmt, n: r.seats.filter(q => !q.bot).length, m: r.max } } : {}) }, k = JSON.stringify(v); if (k !== this.shK) { this.shK = k; this.ph.track('lobby', v); } }, 250); }
+  shout() { clearTimeout(this.sh); this.sh = setTimeout(() => { const r = this.room, o = r && r.open && r.phase === 'lobby' && r.seats.length < r.max; const v = { v: NETV, n: this.name, s: this.wire || r ? (r ? r.phase === 'lobby' : !(Net.G && Net.G.net)) ? 'in a room' : 'racing' : 'online', ...(o ? { r: { c: r.code, t: r.track, f: r.fmt, n: r.seats.filter(q => !q.bot).length, m: r.max, a: r.auto ? 1 : 0 } } : {}) }, k = JSON.stringify(v); if (k !== this.shK) { this.shK = k; this.ph.track('lobby', v); } }, 250); }
   people() { this.up({ t: 'friends', list: this.here.filter(q => q.key !== this.id).slice(0, 60).map(q => ({ id: q.key.slice(0, 8), name: cloudName(q.n) || 'Runner', status: ['online', 'in a room', 'racing'].includes(q.s) ? q.s : 'online', wins: 0 })), asks: [] }); this.rooms(); }
-  list() { return this.here.filter(q => q.key !== this.id && q.r && typeof q.r === 'object' && /^[0-9A-Z]{5}$/.test(q.r.c) && FMT[q.r.f] && q.r.n < q.r.m).map(q => ({ code: q.r.c, track: String(q.r.t), fmt: q.r.f, n: q.r.n | 0, max: q.r.m | 0, host: cloudName(q.n) })).slice(0, 12); }
+  list() { return this.here.filter(q => q.key !== this.id && q.r && typeof q.r === 'object' && /^[0-9A-Z]{5}$/.test(q.r.c) && FMT[q.r.f] && q.r.n < q.r.m).map(q => ({ code: q.r.c, track: String(q.r.t), fmt: q.r.f, n: q.r.n | 0, max: q.r.m | 0, auto: !!q.r.a, host: cloudName(q.n) })).slice(0, 12); }
   rooms() { this.up({ t: 'rooms', list: this.list() }); }
   send(s) { const m = JSON.parse(s), f = Object.prototype.hasOwnProperty.call(CLOUD_H, m.t) && CLOUD_H[m.t]; if (f) return f(this, m); if (this.wire) this.wire.send(m); else if (this.room) this.hear(this.host, m); }
   // ----- my phone runs the room -----
@@ -92,7 +92,7 @@ class CloudSock {
     const code = cloudCode(5), IO = Room.io; IO.rooms = new Map(); IO.track = cloudTrack; IO.log = () => {}; IO.save = () => {}; this.room = new Room(code); IO.rooms.set(code, this.room); this.host = new CloudClient({ ...this.card(), tag: this.id, id: this.id, friends: [], asks: [] }, safeLook(this.look), m => this.mine(m)); this.room.set(o); this.room.add(this.host);
     this.ph.join('r-' + code, { ask: p => this.asked(p) }); clearInterval(this.st); this.st = setInterval(() => this.step(), 8); this.shout();
   }
-  step() { const r = this.room; if (!r || r.phase === 'lobby') return; try { r.step(); } catch (e) { console.warn('race stopped', e); r.phase = 'lobby'; r.seats = r.seats.filter(s => !s.bot); r.seats.forEach(s => { s.r = null; s.ready = false; }); r.send({ t: 'err', m: 'The race had to stop' }); r.send({ t: 'abort' }); r.tell(); } if (r.phase === 'lobby') this.shout(); }
+  step() { const r = this.room; if (!r) return; const was = r.phase; try { r.step(); } catch (e) { console.warn('race stopped', e); r.phase = 'lobby'; r.seats = r.seats.filter(s => !s.bot); r.seats.forEach(s => { s.r = null; s.ready = false; }); r.send({ t: 'err', m: 'The race had to stop' }); r.send({ t: 'abort' }); r.tell(); } if (r.phase !== was) this.shout(); }
   asked(p) {
     const r = this.room; if (!r || typeof p.w !== 'string' || !/^[0-9A-Z]{12}$/.test(p.w) || typeof p.id !== 'string' || !/^[0-9A-Z]{6}$/.test(p.id) || this.wires.has(p.w) || this.wires.size > 12) return; const old = r.seats.find(s => !s.bot && s.p.id === p.id); let c; const W = new Wire(this.ph, 'w-' + p.w, 1, { msg: m => { if (m && m.t === 'ping') return W.send({ t: 'pong', c: m.c, s: performance.now() }); if (m && c) this.hear(c, m); }, full: () => { const s = c && r.seat(c); if (s) s.full = true; }, direct: () => this.pace() }); this.wires.set(p.w, W); W.c = c = new CloudClient(old ? old.p : { id: p.id, tag: p.id, key: String(p.key), name: cloudName(p.n) || 'Runner', friends: [], asks: [], races: p.a | 0, wins: p.b | 0, points: p.d | 0 }, safeLook(p.look), m => W.send(m));
     const no = m => { W.send({ t: 'no', m }); setTimeout(() => this.cut(W), 2500); }; if (p.v !== NETV) return no('You and your friend have different versions of the game'); if (old && (old.p.key !== String(p.key) || old.gone)) return no('This player is already in the room');
@@ -116,6 +116,8 @@ class CloudSock {
   quit() { const W = this.wire; if (!W) return; this.wire = null; this.ph.leave('r-' + W.code); setTimeout(() => W.close(), 500); Net.pings = []; Net.offT = 0; this.shout(); }
   lost(m) { const race = Net.G && Net.G.net; this.quit(); if (race) this.up({ t: 'abort' }); this.up({ t: 'left' }); this.up({ t: 'err', m }); }
   watch() {
+    // waiting alone while others gather somewhere else: go to them. Of two who wait alone, one goes
+    { const r = this.room; if (r && r.auto && r.open && r.phase === 'lobby' && r.seats.length === 1) { const o = this.list().filter(q => q.auto && (q.n > 1 || q.code < r.code)).sort((a, b) => b.n - a.n)[0]; if (o && (this.lone = (this.lone || 0) + 1) > 3) { this.lone = 0; this.enter(o.code); } } else this.lone = 0; }
     const t = performance.now(), W = this.wire; if (W && !W.in && t - W.t0 > 8000) { this.quit(); this.up({ t: 'err', m: 'There is no room with that code' }); } else if (W && W.in && t - W.seen > 12000) this.lost('The connection to the host is gone');
     for (const w of [...this.wires.values()]) if (t - w.seen > 9000 && w.c) { const c = w.c; this.cut(w); if (c.room && this.room) c.room.drop(c); this.shout(); }
   }
@@ -131,7 +133,7 @@ const CLOUD_H = {
   look(s, m) { s.look = m.look; if (s.wire) s.wire.send(m); else if (s.room) s.hear(s.host, m); },
   rnew(s, m) { if (s.room) s.room.leave(s.host); s.quit(); s.shut(); s.open(m); }, rjoin(s, m) { s.enter(m.code); }, rlist(s) { s.rooms(); },
   // one touch: into the first open room, or a new open one where AI runners fill the free places
-  rquick(s, m) { const L = s.list(); if (L.length) return s.enter(L[0].code); CLOUD_H.rnew(s, { fmt: 'ffa', track: m.track, open: true, ai: true }); s.up({ t: 'note', m: 'Nobody has an open room yet, so here is yours. Others can join now' }); },
+  rquick(s, m) { const L = s.list().filter(r => r.fmt === 'ffa').sort((a, b) => b.auto - a.auto || b.n - a.n); if (L.length) return s.enter(L[0].code); CLOUD_H.rnew(s, { fmt: 'ffa', track: m.track, open: true, ai: true, auto: true }); s.up({ t: 'note', m: 'You are the first. Others who press Quick play come here' }); },
   rleave(s) { if (s.wire) { s.wire.send({ t: 'rleave' }); s.quit(); s.up({ t: 'left' }); } else if (s.room) s.room.leave(s.host); },
   rinvite(s, m) { const r = Net.room; if (!r) return; s.ph.cast('lobby', 'inv', { to: String(m.tag), code: r.code, from: s.name, track: r.track, fmt: r.fmt }); s.up({ t: 'note', m: 'Invitation sent' }); },
 };

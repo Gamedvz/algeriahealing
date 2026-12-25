@@ -29,6 +29,8 @@ const KITS = [
   { name: 'Lichen', c: ['#5f7332', '#e8dfb8', '#33352a', '#e8dfb8'], cost: 400 }, { name: 'Gorse', c: ['#e0b01c', '#1c1d1f', '#1f2123', '#e8e2d2'], cost: 600 },
   { name: 'Slate', c: ['#3a4650', '#d9552b', '#1b1f23', '#d9552b'], cost: 800 }, { name: 'Heather', c: ['#6d3f73', '#eadfe8', '#2a2430', '#eadfe8'], cost: 1000 },
   { name: 'Ember', c: ['#1d1d1f', '#ff5a1f', '#1d1d1f', '#ff5a1f'], cost: 1600 }, { name: 'Bone', c: ['#efe8d8', '#2a2a2a', '#cfc5ae', '#2a2a2a'], cost: 2200 },
+  { name: 'Fennec', c: ['#0b7a43', '#ffffff', '#ffffff', '#d21034'], cost: 1200 }, { name: 'Casbah', c: ['#2456c4', '#f4f7fb', '#16233f', '#f4f7fb'], cost: 900 },
+  { name: 'Mint', c: ['#7fd6c2', '#20433c', '#24302d', '#20433c'], cost: 900 }, { name: 'Deglet', c: ['#7a4a22', '#f0c987', '#2b2018', '#f0c987'], cost: 1100 },
 ];
 const CAPS = [
   { name: 'Bone', c: ['#efe8d8', '#c23a1a'], cost: 0 }, { name: 'Coal', c: ['#1b1d20', '#efe8d8'], cost: 0 }, { name: 'Larch', c: ['#c9851f', '#2a2016'], cost: 300 },
@@ -53,7 +55,7 @@ const voiceId = l => !l ? 'tarek' : l.runner === 'own' ? ownLook(l.own).b === 4 
 // a look from another phone: only things that exist
 function safeLook(l) { l = l && typeof l === 'object' ? l : {}; const has = (A, id) => A.some(x => x.id === id) ? id : A[0].id, int = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0, o = { runner: has(RUNNERS, l.runner), shoes: has(SHOES, l.shoes), outfit: has(OUTFITS, l.outfit), kit: int(l.kit, KITS.length), cap: int(l.cap, CAPS.length), shorts: int(l.shorts, SHORTS.length) }; if (o.runner === 'own') o.own = ownLook(l.own); return o; }
 function calcStats(runner, shoes, outfit) { const o = {}, L = [byId(RUNNERS, runner).perk, byId(SHOES, shoes).perk, byId(OUTFITS, outfit).perk]; for (const [k] of STATS) o[k] = Math.round(clamp(5 + L.reduce((a, p) => a + (p[k] || 0), 0), 1, 9) * 1000) / 1000; return o; }
-const VERSION = '10.0';
+const VERSION = '10.2';
 const buzz = p => { if (Save.d && Save.d.set.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* not allowed yet */ } };
 // what the old game charged, so that version 7 can pay it back
 const OLD = { bike: { pebble: 700, marmot: 1800, wadi: 2600, karst: 3200, swift: 4400, harrier: 5600, falaise: 7000, monolith: 8200, nightjar: 13000 }, part: [450, 1100, 2400], setup: 350, paint: [0, 0, 300, 500, 700, 1200], gloves: [0, 150, 150, 200, 200, 200], shoes: [0, 150, 150, 200, 200, 300] };

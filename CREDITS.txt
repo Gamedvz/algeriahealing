@@ -29,9 +29,11 @@ They were cut, mixed and packed into js/sfx.js by tools/sound/build_sounds.py. N
 - "cheering and clapping crowd 2" by AlaskaRobotics (http://www.freesound.org/people/AlaskaRobotics/sounds/221567/), CC0
 
 THE FIVE PHRASES
-Generated speech, not a recording: Piper voice "ar_JO-kareem-medium", spelled sound by sound for the way the phrases are said in Algiers.
-The page of that voice does not state a licence for its training recordings. For a public release, replace the phrases with your own
-recordings (see "Your own voices" in README.md).
+Spoken by a computer voice of ElevenLabs (elevenlabs.io), voice "Harry", made on the free plan. ElevenLabs allows such recordings
+for non-commercial use and asks to be named. Before the game earns money, make them again on a paid plan (tools/sound/phrases.py)
+or replace them with your own recordings (see "Your own voices" in README.md).
 
-MUSIC, countdown and the hiss of a slide are made live by js/audio.js.
+SONGS (snd/): rai, chaabi, naili and street are original pieces, composed and played by tools/sound/songs.py for this game.
+They contain no recording or melody of another artist.
+The music of the menu, the street drums, the countdown and the hiss of a slide are made live by js/audio.js.
 LETTERING: Fira Sans, SIL Open Font License 1.1, see OFL.txt.

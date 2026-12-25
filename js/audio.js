@@ -1,5 +1,7 @@
 'use strict';
 // SOUND. Voices, steps, blows and places are recordings (sfx.js); music, countdown and the hiss of a slide are made live.
+// the songs (tools/sound/songs.py). Each lies in snd/ as a script and is fetched when its turn comes
+const SONGS = {}, SONG_OF = { oran: 'rai', algiers: 'chaabi', djelfa: 'naili' }, SONG_L = ['rai', 'chaabi', 'naili', 'street'];
 class GameAudio {
   constructor() { this.ctx = null; this.vs = .8; this.vm = .5; this.step = 0; this.next = 0; this.heat = 0; this.mode = 'menu'; }
   unlock() {
@@ -18,7 +20,7 @@ class GameAudio {
     this.next = c.currentTime + .1; this.breath = 0; this.bird = 1; this.lastStep = 0;
   }
   vol(s, m) { this.vs = s; this.vm = m; if (this.ctx) { this.fx.gain.value = s; this.mus.gain.value = m * .55; } }
-  hold(b) { this.held = b; if (this.ctx) (b ? this.ctx.suspend() : this.ctx.resume()).catch(() => {}); }
+  hold(b) { this.held = b; if (this.tape) { if (b) this.tape.pause(); else if (this.songOn) this.tape.play().catch(() => {}); } if (this.ctx) (b ? this.ctx.suspend() : this.ctx.resume()).catch(() => {}); }
   to(p, v, t = .06) { if (!isFinite(v)) return; p.setTargetAtTime(v, this.ctx.currentTime, t); }
   noise(buf, dur, type, f0, f1, v, q = .7, at = 0) { const c = this.ctx; if (!c) return; const t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = buf; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f); f.connect(g); g.connect(this.fx); s.start(t, Math.random() * 1.4, dur + .02); }
   tone(type, f0, f1, dur, v, at = 0, dst = this.fx) { const c = this.ctx; if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(10, f1), t + dur); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g); g.connect(dst); o.start(t); o.stop(t + dur + .02); }
@@ -48,7 +50,7 @@ class GameAudio {
   // everybody has a voice of his own: a man's or a woman's recording at his own pitch
   who(id) { return { tarek: ['m', 1], ines: ['f', 1.02], mika: ['m', 1.09], suda: ['f', 1.13], jo: ['m', .94], bruno: ['m', .83], qahwi: ['m', .90], sosyala: ['m', 1.06], n97: ['m', 1.03], motaharrich: ['m', .87], own: ['m', .98], ownf: ['f', 1.06] }[id] || ['m', 1]; }
   reactAt(kind, id, pos, at = 0, v = .8) { const [g, k] = this.who(id), n = { surprise: 'gasp', yelp: 'pain', pain: 'pain', grunt: 'grunt', effort: 'effort', angry: 'angry', disgust: 'disgust', scream: 'scream', laugh: 'laugh' }[kind] || 'grunt'; this.at(g + '_' + n, pos, v, { rate: k * (kind === 'yelp' ? 1.2 : 1), at, echo: kind === 'scream' ? .5 : .16 }); }
-  say(k, id, pos) { if (this.own && this.own[k] && Save.d.set.own !== 0) { this.bank.own = this.own[k]; this.busy.own = 0; return this.at('own', pos, 1.25, { echo: .3 }); } const q = this.who(id)[1], f = this.who(id)[0] === 'f'; this.at('say' + k, pos, 1.25, { rate: f ? 1.2 * q : q, echo: .3 }); if (k === 5) this.at('bark', pos, .8, { rate: f ? 1.25 : q, at: .75, echo: .2 }); }
+  say(k, id, pos) { if (this.ctx) this.hush = this.ctx.currentTime + 1.7; if (this.own && this.own[k] && Save.d.set.own !== 0) { this.bank.own = this.own[k]; this.busy.own = 0; return this.at('own', pos, 1.25, { echo: .3 }); } const q = this.who(id)[1], f = this.who(id)[0] === 'f'; this.at('say' + k, pos, 1.25, { rate: f ? 1.2 * q : q, echo: .3 }); if (k === 5) this.at('bark', pos, .8, { rate: f ? 1.25 : q, at: .75, echo: .2 }); }
 
   land(vn, v) { const k = clamp(vn / 9, .2, 1) * v; this.play('land', k); if (vn > 6) this.play('bodyfall', k * .5); if (this.skates) this.play('skate', k * .6, { rate: .8 }); }
   // one footfall: the ground decides. On skates it is a push of the blade instead
@@ -98,7 +100,21 @@ class GameAudio {
       if (i % 2 === 0) { const s = [0, 1, 4, 5, 7, 8, 7, 5, 4, 5, 4, 1][(bar * 5 + i / 2) % 12], f = 293.7 * 2 ** (s / 12); this.tone('triangle', f * .985, f, .30, .11 * v, at); this.tone('sine', f * 2, f * 2.01, .24, .03 * v, at); } this.dn += 60 / 126 / 3;
     }
   }
+  // a song runs quietly under the race: lower still while somebody speaks, near street musicians and in the pause
+  song(G) {
+    const c = this.ctx, on = !!G.track && ['intro', 'wait', 'count', 'race', 'finish', 'replay'].includes(G.phase) && G.track !== this.songNo; if (this.noSong) return false;
+    if (!this.tape) { if (!on || this.vm <= 0) return on; const a = this.tape = new Audio(); this.songV = c.createGain(); this.songV.gain.value = 0; try { c.createMediaElementSource(a).connect(this.songV); } catch (e) { this.noSong = true; return false; } this.songV.connect(this.mus); a.onended = () => { if (this.songOn) this.turn(); }; }
+    if (on && this.vm > 0) { if (this.songT !== G.track) { this.songT = G.track; this.turn(SONG_OF[G.track.def && G.track.def.id || G.opt && G.opt.track]); } this.songOn = true; if (this.tape.paused && this.tape.src && !this.held && !this.tape.ended && !this.asked) { this.asked = 1; this.tape.play().catch(() => {}).then(() => setTimeout(() => { this.asked = 0; }, 500)); } }
+    else if (this.songOn) { this.songOn = false; this.songT = null; setTimeout(() => { if (!this.songOn) this.tape.pause(); }, 900); }
+    this.to(this.songV.gain, !this.songOn ? 0 : G.paused ? .3 : c.currentTime < (this.hush || 0) ? .28 : this.dn ? .3 : .85, this.songOn ? .25 : .2); return on;
+  }
+  turn(k) {      // the song of this place first, then the others in any order
+    if (!k || k === this.songK) { const L = SONG_L.filter(q => q !== this.songK); k = L[Math.random() * L.length | 0]; } this.songK = k;
+    const go = () => { if (this.songK !== k) return; if (this.songU) URL.revokeObjectURL(this.songU); const s = atob(SONGS[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); this.songU = URL.createObjectURL(new Blob([u], { type: 'audio/mpeg' })); this.tape.src = this.songU; if (this.songOn && !this.held) this.tape.play().catch(() => {}); };
+    if (SONGS[k]) return go(); const e = document.createElement('script'); e.src = 'snd/' + k + '.js'; e.onload = go; e.onerror = () => { e.remove(); if (Object.keys(SONGS).length) setTimeout(() => { if (this.songK === k && this.songOn) this.turn(Object.keys(SONGS)[0]); }, 500); else this.noSong = true; }; document.head.appendChild(e);
+  }
   music(G) {
+    if (this.song(G)) return;
     const c = this.ctx, race = (G.phase === 'race' || G.phase === 'count' || G.phase === 'finish') && !G.paused, bpm = race ? 152 : 96, st = 60 / bpm / 4; if (this.next < c.currentTime - .3) this.next = c.currentTime + .05; if (this.vm <= 0) return;
     const P = G.player, prog = race && G.track ? P.c[2] / G.track.len : 0; this.heat = damp(this.heat, race ? clamp(.35 + P.speed / 22 + (prog > .75 ? .25 : 0) + (P.sprint ? .2 : 0), 0, 1) : 0, 1.2, .05);
     while (this.next < c.currentTime + .14) { this.note(this.step, this.next, st, race, this.heat); this.step++; this.next += st; }

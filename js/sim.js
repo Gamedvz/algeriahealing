@@ -1,7 +1,7 @@
 'use strict';
 // SHARED RACE CORE. The phone, the multiplayer server and the leaderboard check all run exactly this code.
 // Input is sampled 60 times a second and packed into small integers; physics runs at 120 steps a second.
-const NETV = 13, TICK = 1 / 60, NOTHING = [0, 0, 0, 0];
+const NETV = 14, TICK = 1 / 60, NOTHING = [0, 0, 0, 0];
 // [steer, push, moves, action]  moves: 1 jump, 2 slide, 4 dodge left, 8 dodge right, 16 back to the trail. Actions are the numbers of ACTS
 function packInput(I) { return [Math.round(clamp(I.steer, -1, 1) * 127), Math.round(clamp(I.push, -1, 1) * 127), (I.jump ? 1 : 0) | (I.slide ? 2 : 0) | (I.dodge < 0 ? 4 : I.dodge > 0 ? 8 : 0) | (I.reset ? 16 : 0) , I.act | 0]; }
 const once = q => [q[0], q[1], q[2] & 3, 0];                    // a held packet: dodge, reset and actions fire only once

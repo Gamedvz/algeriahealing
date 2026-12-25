@@ -6,13 +6,13 @@ const Net = {
   st: 'off', ws: null, me: null, friends: [], asks: [], room: null, rooms: [], off: 0, offT: 0, rtt: 0, pings: [], tries: 0, invite: null, on: {}, sid: '',
   // cloud: players meet through Supabase (cloud.js). Otherwise a server of your own
   cloud: false,
-  get url() { return this.cloud ? 'cloud' : Save.d.srv || (/^https?:$/.test(location.protocol) && !this.alone && !/claude/.test(location.host) ? location.host : HOME_SERVER); },
+  get url() { return this.cloud ? 'cloud' : Save.d.srv || (/^https?:$/.test(location.protocol) && !this.alone && !/claude|\.github\.io$/.test(location.host) ? location.host : HOME_SERVER); },
   now() { return performance.now() + this.off; }, live() { return this.st === 'on'; }, fire(k, v) { this.on[k] && this.on[k](v); },
   // the shared clock is moved gently while racing, so that a better measurement is never seen as a hitch
   tune(dt) { const d = this.offT - this.off; this.off = Math.abs(d) > 250 ? this.offT : this.off + clamp(d, -30 * dt, 30 * dt); },
   address(a) { a = a.trim().replace(/\/+$/, ''); if (/^wss?:\/\//.test(a)) return a; if (/^https:\/\//.test(a)) return 'wss' + a.slice(5); if (/^http:\/\//.test(a)) return 'ws' + a.slice(4); return (location.protocol === 'https:' || (!/^[\d.]+(:\d+)?$/.test(a) && !/:\d+$/.test(a) && !/^localhost/.test(a)) ? 'wss://' : 'ws://') + a; },
   // an invite is any text with a link such as https://name.example/?r=ABCDE. Returns the address and the room
-  invited(t) { const q = /[?&]c=([0-9A-Za-z]{5})\b/.exec(String(t || '')); if (q && CLOUD.on) return { cloud: 1, url: 'cloud', code: q[1].toUpperCase() }; const m = /(https?:\/\/[^\s?#]+?)\/?\?r=([0-9A-Za-z]{5})\b/.exec(String(t || '')); return m ? { url: m[1], code: m[2].toUpperCase() } : null; },
+  invited(t) { const h = /[?&]s=([a-z0-9.-]+\.[a-z]+)&r=([0-9A-Za-z]{5})\b/i.exec(String(t || '')); if (h) return { url: 'https://' + h[1].toLowerCase(), code: h[2].toUpperCase() }; const q = /[?&]c=([0-9A-Za-z]{5})\b/.exec(String(t || '')); if (q && CLOUD.on) return { cloud: 1, url: 'cloud', code: q[1].toUpperCase() }; const m = /(https?:\/\/[^\s?#]+?)\/?\?r=([0-9A-Za-z]{5})\b/.exec(String(t || '')); return m ? { url: m[1], code: m[2].toUpperCase() } : null; },
   get link() { if (this.cloud) { const b = CLOUD.page || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : ''); return this.room && b ? b + '?c=' + this.room.code : ''; } const b = this.pub || (/^https?:\/\//.test(this.url) ? this.url : /^(localhost|127\.)/.test(this.url) ? '' : this.address(this.url).replace(/^ws/, 'http')); return this.room && b ? b + '/?r=' + this.room.code : ''; },
   accept(v) { this.code = v.code; if (this.live() && (v.url === this.url || v.url === this.pub)) return this.enter(); this.connect(v.url); },
   enter() { const c = this.code; this.code = null; if (c && !(this.room && this.room.code === c)) { this.send({ t: 'look', look: Save.look() }); this.send({ t: 'rjoin', code: c }); } },

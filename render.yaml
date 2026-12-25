@@ -1,0 +1,18 @@
+# Free permanent server on Render: New, Blueprint, choose this repository.
+services:
+  - type: web
+    name: algeria-is-healing
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: node server/server.js --prepare
+    startCommand: node server/server.js
+    healthCheckPath: /status
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: PROFILE_KEY
+        generateValue: true
+      # the game itself is loaded from here, so that the free data of Render is spent on races only
+      - key: SITE
+        value: https://gamedvz.github.io/algeriahealing/
