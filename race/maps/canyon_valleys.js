@@ -1,8 +1,8 @@
 // الوادي — a road cut into the side of a deep gorge. Every rock is a photo scan (Poly Haven, CC0).
 import * as THREE from 'three';
-import { smooth, lerp, bump, noise } from './kit.js';
+import { smooth, lerp, bump, noise, rep } from './kit.js';
 
-const LEN = 320, FLOOR = -30;
+const LEN = 960, FLOOR = -30;
 export const info = { id: 'canyon_valleys', name: 'Canyon valleys', arabic: 'الوديان', length: LEN,
   models: ['mountainside', 'namaqualand_cliff_01', 'namaqualand_cliff_02', 'rock_face_01', 'namaqualand_boulder_02', 'namaqualand_boulder_03', 'namaqualand_boulder_04', 'namaqualand_boulder_06', 'coast_land_rocks_02', 'rock_07', 'rock_09', 'quiver_tree_01'],
   textures: ['rocky_trail', 'ganges_river_pebbles', 'rock_face_03'] };
@@ -39,15 +39,15 @@ export function build(k) {
   row(d => rim(d) + 3.2, d => roadY(d) - 20.5, 1.45, 1, any(.8)); row(d => rim(d) + .5, d => roadY(d) - 10.9, .86, 1, () => R() < .4 ? A : R() < .8 ? B : C); row(d => rim(d) + 7.5, d => FLOOR - d * .03 - 2.5, 1.1, 1, any(.5));
   const put = (H, d, u, s, sink = .12, tilt = .2) => { const [x, z] = side(d, u); H.add(x, height(x, z) - s * sink, z, R() * 6.28, s, (R() - .5) * tilt, (R() - .5) * tilt); };
   // broken rock at the foot of every wall: large, then middle, then stones
-  for (let i = 0; i < 90; i++) { const d = -20 + R() * (LEN + 30), G = gorge(d); put(big[i % 3], d, R() < .6 ? G - 1 - R() * 9 : 17 + R() * 9, .9 + R() * R() * 2.4, .2, .7); }
-  for (let i = 0; i < 26; i++) { const d = -10 + R() * LEN; put(slab, d, 22 + R() * (gorge(d) - 28), .7 + R() * .6, .25, .1); }
-  for (let i = 0; i < 60; i++) { const d = -20 + R() * (LEN + 30), w = width(d); put(big[i % 3], d, -w - .4 - R() * .8, .35 + R() * .5, .2, .6); }
-  for (let i = 0; i < 260; i++) { const d = -20 + R() * (LEN + 30), w = width(d); put(mid, d, R() < .45 ? -w + .5 - R() * 1.4 : R() < .3 ? w + .2 + R() * .7 : 18 + R() * (gorge(d) - 20), .4 + R() * .9, .2, .8); }
-  for (let i = 0; i < 3600; i++) { const d = -20 + R() * (LEN + 30), w = width(d), q = R(); put(loose[i % 2], d, q < .5 ? -w + 1.1 - R() * R() * 1.8 + (R() - .5) * .5 : q < .75 ? w + .7 - R() * R() * 1.6 : (R() - .5) * 2 * w, (i % 2 ? 1.2 : .8) + R() * 1.6, .1, 1); }
-  for (let i = 0; i < 110; i++) { const d = -20 + R() * (LEN + 30); put(i % 5 ? big[i % 3] : slab, d, R() < .5 ? gorge(d) + 20 + R() * 40 : -width(d) - 21 - R() * 30, 1 + R() * R() * 3, .3, .5); }
+  for (let i = 0; i < 270; i++) { const d = -20 + R() * (LEN + 30), G = gorge(d); put(big[i % 3], d, R() < .6 ? G - 1 - R() * 9 : 17 + R() * 9, .9 + R() * R() * 2.4, .2, .7); }
+  for (let i = 0; i < 78; i++) { const d = -10 + R() * LEN; put(slab, d, 22 + R() * (gorge(d) - 28), .7 + R() * .6, .25, .1); }
+  for (let i = 0; i < 180; i++) { const d = -20 + R() * (LEN + 30), w = width(d); put(big[i % 3], d, -w - .4 - R() * .8, .35 + R() * .5, .2, .6); }
+  for (let i = 0; i < 780; i++) { const d = -20 + R() * (LEN + 30), w = width(d); put(mid, d, R() < .45 ? -w + .5 - R() * 1.4 : R() < .3 ? w + .2 + R() * .7 : 18 + R() * (gorge(d) - 20), .4 + R() * .9, .2, .8); }
+  for (let i = 0; i < 9000; i++) { const d = -20 + R() * (LEN + 30), w = width(d), q = R(); put(loose[i % 2], d, q < .5 ? -w + 1.1 - R() * R() * 1.8 + (R() - .5) * .5 : q < .75 ? w + .7 - R() * R() * 1.6 : (R() - .5) * 2 * w, (i % 2 ? 1.2 : .8) + R() * 1.6, .1, 1); }
+  for (let i = 0; i < 330; i++) { const d = -20 + R() * (LEN + 30); put(i % 5 ? big[i % 3] : slab, d, R() < .5 ? gorge(d) + 20 + R() * 40 : -width(d) - 21 - R() * 30, 1 + R() * R() * 3, .3, .5); }
   // hero boulders at the bends, resting on the outer edge
-  for (const [d, u, s, n] of [[38, 3.6, 1.15, 0], [92, 3.4, 1.0, 1], [147, -2.9, 1.2, 1], [205, 3.5, 1.3, 0], [262, -2.7, 1.1, 2]]) put(big[n], d, u, s, .2, .15);
-  for (let i = 0; i < 46; i++) { const d = R() * LEN, w = width(d), q = R(); put(tree, d, q < .35 ? w + .3 + R() * .5 : 19 + R() * (gorge(d) - 24), 1 + R() * .9, .02, .1); }
+  for (const [d, u, s, n] of rep([[38, 3.6, 1.15, 0], [92, 3.4, 1.0, 1], [147, -2.9, 1.2, 1], [205, 3.5, 1.3, 0], [262, -2.7, 1.1, 2]], 1)) put(big[n], d, u, s, .2, .15);
+  for (let i = 0; i < 138; i++) { const d = R() * LEN, w = width(d), q = R(); put(tree, d, q < .35 ? w + .3 + R() * .5 : 19 + R() * (gorge(d) - 24), 1 + R() * .9, .02, .1); }
   k.bake({ spread: .012 });
   const at = (d, u, h) => { const [x, z] = side(d, u); return [x, roadY(d) + h, z]; };
   const low = (d, u, h) => { const [x, z] = side(d, u); return [x, height(x, z) + h, z]; };

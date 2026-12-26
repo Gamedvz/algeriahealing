@@ -1,11 +1,11 @@
 // الصحراء — dunes, sandstone outcrops, sinkholes, and a sandstorm that closes in and clears again.
 import * as THREE from 'three';
-import { smooth, lerp, bump, noise } from './kit.js';
+import { smooth, lerp, bump, noise, rep } from './kit.js';
 import { look, puffs } from './look.js';
 
 // distance, side, size, how many cliffs stand around it
-const ROCKS = [[32, -21, 1.15, 5], [84, 19, 1.35, 6], [120, -33, 1.9, 6], [165, 25, 1.2, 5], [214, -20, 1.5, 6], [248, 36, 2.2, 7], [300, -30, 2.3, 7], [336, 16, 2, 6], [360, -8, 2.4, 7]];
-const LEN = 330, HOLES = [[62, 1.6, 4.2], [133, -2.2, 5], [196, 2.4, 4.4], [262, -1.4, 5.4]];
+const ROCKS = rep([[32, -21, 1.15, 5], [84, 19, 1.35, 6], [120, -33, 1.9, 6], [165, 25, 1.2, 5], [214, -20, 1.5, 6], [248, 36, 2.2, 7], [300, -30, 2.3, 7], [336, 16, 2, 6], [360, -8, 2.4, 7]].slice(0, 7), 1);
+const LEN = 960, HOLES = rep([[62, 1.6, 4.2], [133, -2.2, 5], [196, 2.4, 4.4], [262, -1.4, 5.4]], 1);
 export const info = { id: 'desert_dunes', name: 'Desert dunes', arabic: 'الصحراء', length: LEN,
   models: ['namaqualand_cliff_02', 'coast_land_rocks_02', 'coast_land_rocks_03', 'namaqualand_boulder_03', 'namaqualand_boulder_04', 'namaqualand_boulder_05', 'rock_07', 'rock_09', 'wild_rooibos_bush', 'Barrel_01', 'old_tyre', 'palm_a'], textures: ['aerial_beach_01', 'gravelly_sand', 'sandstone_cracks'] };
 export const path = d => 14 * Math.sin(d * .019 + .4) + 5 * Math.sin(d * .051);
@@ -30,17 +30,17 @@ export async function build(k) {
   // outcrops: scanned layered cliffs in a ring, back to back, half buried in sand
   for (const [d, u, s, n] of ROCKS) { const x = path(d) + u, z = -d, y = height(x + 10 * s, z) ; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + d, r = 5.2 * s; mesa.add(x + Math.sin(a) * r, y - 1.6 * s + R() * .8, z + Math.cos(a) * r, a + (R() - .5) * .3, s * (.85 + R() * .3), 0, 0, s * (1 + R() * .55)); if (i % 2) mesa.add(x + Math.sin(a) * r * .55, y + 3.6 * s, z + Math.cos(a) * r * .55, a, s * .72, 0, 0, s * .8); }
     for (let i = 0; i < 16; i++) { const a = R() * 6.28, r = s * (7.5 + R() * 7); put(R() < .25 ? slab[1] : big[i % 3], d + Math.cos(a) * r, u + Math.sin(a) * r, .5 + R() * s * .8, .25, .4); } }
-  for (let i = 0; i < 46; i++) { const d = R() * LEN, a = 4.4 + R() * R() * 30; put(big[i % 3], d, (R() < .5 ? -1 : 1) * a, .35 + R() * 1.1); } for (let i = 0; i < 190; i++) { const d = R() * LEN; put(mid, d, (R() < .5 ? -1 : 1) * (3 + R() * R() * 22), .4 + R() * 1.1); }
-  for (let i = 0; i < 1800; i++) { const d = -10 + R() * (LEN + 10), q = 3 * noise(d * .2, 4); put(loose[i % 2], d, q + (R() + R() - 1) * 6, .7 + R() * 1.8, .1, 1); }
+  for (let i = 0; i < 138; i++) { const d = R() * LEN, a = 4.4 + R() * R() * 30; put(big[i % 3], d, (R() < .5 ? -1 : 1) * a, .35 + R() * 1.1); } for (let i = 0; i < 570; i++) { const d = R() * LEN; put(mid, d, (R() < .5 ? -1 : 1) * (3 + R() * R() * 22), .4 + R() * 1.1); }
+  for (let i = 0; i < 5400; i++) { const d = -10 + R() * (LEN + 10), q = 3 * noise(d * .2, 4); put(loose[i % 2], d, q + (R() + R() - 1) * 6, .7 + R() * 1.8, .1, 1); }
   for (const [D, U, r] of HOLES) for (let i = 0; i < 22; i++) { const a = R() * 6.28, q = r * (1.08 + R() * .4); put(i % 4 ? mid : big[i % 2], D + Math.cos(a) * q, U + Math.sin(a) * q, i % 4 ? .5 + R() * .8 : .3 + R() * .3, .7, .2); }
-  for (let i = 0; i < 90; i++) { const d = R() * LEN; put(bush, d, (R() < .5 ? -1 : 1) * (4 + R() * 18), .8 + R() * .8, .04, .1); } for (const [d, u] of [[50, 4.2], [51, 4.7], [156, -4.6], [230, 5]]) put(barrel, d, u, 1, .15, .5); for (const [d, u] of [[49, 5.1], [157, -5.4], [231, 4.2]]) put(tyre, d, u, 1, .2, .8);
+  for (let i = 0; i < 270; i++) { const d = R() * LEN; put(bush, d, (R() < .5 ? -1 : 1) * (4 + R() * 18), .8 + R() * .8, .04, .1); } for (const [d, u] of [[50, 4.2], [51, 4.7], [156, -4.6], [230, 5]]) put(barrel, d, u, 1, .15, .5); for (const [d, u] of [[49, 5.1], [157, -5.4], [231, 4.2]]) put(tyre, d, u, 1, .2, .8);
   // date palms in small groves, where a dune gives shelter
   const card = await k.picture('textures/palms.webp'), palm = k.model('palm_a', { near: 20, mid: 52, range: 300, cast: 1, tint: [.50, .46, .32], paint: { Leaf: [.50, .56, .28, 1], Trunk: [.62, .52, .38, 1] }, look: { wind: .010, glow: .25, dull: true }, far: k.cut(card, [0, 4], 8.9, 9.5, { pair: 1, wind: .006, glow: .4, tint: [1.1, .98, .78] }) });
-  for (const [d, u, n] of [[22, 9, 3], [47, -9, 2], [72, 8.5, 2], [108, 9.5, 4], [146, -10, 3], [182, -8.5, 2], [203, 10, 4], [236, -9, 3], [272, 9, 3], [306, -11, 3]]) for (let i = 0; i < n; i++) { const e = d + i * 3.1, w = u + Math.sign(u) * (Math.sin(i * 2.4 + d) + 1) * 2.2, x = path(e) + w; if (ROCKS.some(([D, U, s]) => Math.hypot(e - D, w - U) < 8.5 * s)) continue; palm.add(x, height(x, -e) - .25, -e, i * 2.1 + d, .62 + .3 * Math.abs(Math.sin(d * 3 + i)), Math.sin(d + i) * .07, Math.cos(d * 2 + i) * .07); }
+  for (const [d, u, n] of rep([[22, 9, 3], [47, -9, 2], [72, 8.5, 2], [108, 9.5, 4], [146, -10, 3], [182, -8.5, 2], [203, 10, 4], [236, -9, 3], [272, 9, 3], [306, -11, 3]])) for (let i = 0; i < n; i++) { const e = d + i * 3.1, w = u + Math.sign(u) * (Math.sin(i * 2.4 + d) + 1) * 2.2, x = path(e) + w; if (ROCKS.some(([D, U, s]) => Math.hypot(e - D, w - U) < 8.5 * s)) continue; palm.add(x, height(x, -e) - .25, -e, i * 2.1 + d, .62 + .3 * Math.abs(Math.sin(d * 3 + i)), Math.sin(d + i) * .07, Math.cos(d * 2 + i) * .07); }
   k.bake({ spread: .010, normalBias: .1 });
   // sand running low over the ground, and thicker sheets that arrive with the storm
   const row = (n, w, h, s) => Array.from({ length: n }, () => { const d = R() * LEN, x = path(d) + (R() - .5) * w, z = -d; return [x, height(x, z) + h * (.3 + R()), z, s * (.6 + R() * .8), .7 + R() * .6, R()]; });
-  const low = puffs(row(150, 34, .35, 2.6), { color: 0xd9a877, opacity: .20, rise: .08, drift: [3.4, 2.0], life: 4, grow: .9, stretch: 2.6 }), high = puffs(row(110, 70, 5, 11), { color: 0xc9925f, opacity: .30, rise: .3, drift: [7, 4], life: 5, grow: .8, stretch: 1.6 }); k.root.add(low, high);
+  const low = puffs(row(330, 34, .35, 2.6), { color: 0xd9a877, opacity: .20, rise: .08, drift: [3.4, 2.0], life: 4, grow: .9, stretch: 2.6 }), high = puffs(row(260, 70, 5, 11), { color: 0xc9925f, opacity: .30, rise: .3, drift: [7, 4], life: 5, grow: .8, stretch: 1.6 }); k.root.add(low, high);
   const D = look.uDust.value, H = look.uHaze.value, sky = k.sun.intensity, amb = k.scene.environmentIntensity; D.set(.80, .565, .36, 0);
   k.tick(t => { const c = (t + (k.watching === 2 ? 22 : 0)) % 44, s = k.storm = smooth(12, 21, c) * smooth(38, 29, c); D.w = s * .93; H.set(lerp(70, 1, s), lerp(520, 34, s)); k.sun.intensity = lerp(sky, 1.5, s); k.scene.environmentIntensity = lerp(amb, 1.5, s); high.material.uniforms.op.value = .30 * s; high.visible = s > .02; low.material.uniforms.op.value = .12 + .2 * s; });
   const at = (d, u, h) => { const x = path(d) + u; return [x, height(x, -d) + h, -d]; };

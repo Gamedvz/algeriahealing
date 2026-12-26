@@ -1,5 +1,5 @@
 // Game files are kept on the phone after the first visit; a new version replaces them. Pages always come fresh when there is a connection.
-const NAME = 'healing-race-a154e21f00';
+const NAME = 'healing-race-42d9ad8339';
 self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(K => Promise.all(K.filter(k => k.startsWith('healing-race-') && k !== NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

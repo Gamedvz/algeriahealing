@@ -23,6 +23,12 @@ C.fog_fragment = '#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, airC
 // Light 1 = same sun, no brightness of its own, a small shadow map for the few things that move.
 // The penumbra widens with the distance to whatever blocks the sun (PCSS). SUN_SOFT 0 is the cheaper fixed blur.
 C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(/#endif\s*$/, '') + `
+  #ifndef SUN_SOFT
+    #define SUN_SOFT 0
+  #endif
+  #ifndef SUN_TAPS
+    #define SUN_TAPS 4
+  #endif
   float sunNoise(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(0.06711056, 0.00583715)))); }
   float sunShadow(sampler2D m, vec2 size, float bias, float spread, vec4 c){
     c.xyz /= c.w; if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || c.z > 1.0) return 1.0;
@@ -51,7 +57,7 @@ C.lights_fragment_begin = C.lights_fragment_begin.replace(call, 'sunShadow( dire
 { const i = C.lights_fragment_begin.indexOf('NUM_DIR_LIGHTS > 0'), a = C.lights_fragment_begin.slice(0, i); let b = C.lights_fragment_begin.slice(i); b = b.replace(/UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS/, 'UNROLLED_LOOP_INDEX < 1').replace(/(RE_Direct\( directLight[^;]*;)/, '#if UNROLLED_LOOP_INDEX == 0\n$1\n#endif'); if (!/INDEX < 1/.test(b) || !/INDEX == 0/.test(b)) throw new Error('three.js changed its light loop'); C.lights_fragment_begin = a + b; }
 
 // the air belongs to the light, so it is mixed in before the picture is turned into screen colours; the look is then the same with and without the glow step
-C.tonemapping_fragment = C.fog_fragment + '\n' + C.tonemapping_fragment; C.fog_fragment = '';
+C.tonemapping_fragment = C.fog_fragment + '\n' + C.tonemapping_fragment + '\n{ vec3 c = clamp(gl_FragColor.rgb, 0.0, 1.0); c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.05); gl_FragColor.rgb = max(mix(c, c*c*(3.0-2.0*c), 0.22), vec3(0.0)); }'; // a little more colour and contrast C.fog_fragment = '';
 
 const AO = `uniform sampler2D uAO; uniform vec4 uAORect; uniform float uAOTall; varying vec3 vW;
 float contact(){ vec2 a = texture2D(uAO, (vW.xz-uAORect.xy)/uAORect.zw).rg; return mix(a.r, 1.0, smoothstep(0.0, uAOTall, vW.y-a.g)); }`;
@@ -69,9 +75,9 @@ vec3 triN(sampler2D m, vec3 p, vec3 w, vec3 dx, vec3 dy){ vec3 r = vec3(0.0); if
    kind: 'prop' | 'rock' (scan plus close-up tiling rock detail) | 'ground' (three scanned soils) | 'leaf' (cut-out plants)
    detail: { map, nor, scale, strength, strata } for rock; soils: [a, b, c] for ground */
 // The simple look: one picture per surface, one sun, one sky colour, mist. No bumps, no reflections, no glow.
-function plain(m, { kind = 'prop', detail, soils, scales = [.3, .3, .2], tints = [1, 1, 1], wind = 0, bright = 1 } = {}) {
-  const leaf = kind === 'leaf', ground = kind === 'ground', strata = kind === 'rock' && detail?.strata, V3 = v => `vec3(${[].concat(v, v, v).slice(0, 3).map(x => (+x).toFixed(3)).join()})`, own = ground ? { mB: { value: soils[1].diff }, mC: { value: soils[2].diff } } : {};
-  m.type = 'MeshLambertMaterial'; m.isMeshStandardMaterial = false; m.isMeshPhysicalMaterial = false; m.isMeshLambertMaterial = true; m.normalMap = m.roughnessMap = m.metalnessMap = m.aoMap = m.bumpMap = m.envMap = null; m.combine = THREE.MultiplyOperation; m.reflectivity = 0; m.defines = { SUN_SOFT: 0, SUN_TAPS: 4 };
+function plain(m, { kind = 'prop', detail, soils, scales = [.3, .3, .2], tints = [1, 1, 1], wind = 0, bright = 1, rim = 0 } = {}) {
+  const leaf = kind === 'leaf', ground = kind === 'ground', strata = kind === 'rock' && detail?.strata, V3 = v => `vec3(${[].concat(v, v, v).slice(0, 3).map(x => (+x).toFixed(3)).join()})`, own = ground ? { mB: { value: soils[1].diff }, mC: { value: soils[2].diff }, nA: { value: soils[0].nor }, nB: { value: soils[1].nor } } : {};
+  m.type = 'MeshLambertMaterial'; m.isMeshStandardMaterial = false; m.isMeshPhysicalMaterial = false; m.isMeshLambertMaterial = true; if (leaf || ground) m.normalMap = null; m.roughnessMap = m.metalnessMap = m.aoMap = m.bumpMap = m.envMap = null; m.combine = THREE.MultiplyOperation; m.reflectivity = 0; m.defines = { SUN_SOFT: 0, SUN_TAPS: 4 };
   if (kind === 'rock') { m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; }
   if (leaf) { m.side = THREE.DoubleSide; m.alphaTest = .4; m.alphaToCoverage = true; m.transparent = false; m.depthWrite = true; }
   m.onBeforeCompile = s => { Object.assign(s.uniforms, look, own); const W = ground || strata;
@@ -86,20 +92,23 @@ function plain(m, { kind = 'prop', detail, soils, scales = [.3, .3, .2], tints =
         q = instanceMatrix*q;
       #endif
         vW = (modelMatrix*q).xyz; }` : ''}`);
-    let f = `${W ? 'varying vec3 vW;' : ''}${ground ? ' varying vec4 vMix; varying vec3 vN; uniform sampler2D mB, mC;' : ''}${leaf ? ' varying float vShut;' : ''}\n` + s.fragmentShader;
+    let f = `${W ? 'varying vec3 vW;' : ''}${ground ? ' varying vec4 vMix; varying vec3 vN; uniform sampler2D mB, mC, nA, nB;' : ''}${leaf ? ' varying float vShut;' : ''}\n` + s.fragmentShader;
     if (ground) f = f.replace('#include <map_fragment>', `{ vec3 n = abs(vN), w = vMix.xyz; vec2 big = vW.xz*${(scales[0] * .17).toFixed(4)}; vec3 a = texture2D(map, vW.xz*${scales[0].toFixed(3)}).rgb*${V3(tints[0])}, b = texture2D(mB, vW.xz*${scales[1].toFixed(3)}).rgb*${V3(tints[1])};
       vec3 q = vW*${scales[2].toFixed(3)}; vec3 k = pow(n, vec3(3.0)); k /= k.x+k.y+k.z; vec3 c = (texture2D(mC, q.zy).rgb*k.x + texture2D(mC, q.xz).rgb*k.y + texture2D(mC, q.xy).rgb*k.z)*${V3(tints[2])};
       vec3 h = w + 0.25*vec3(a.g, b.g, c.g)*step(0.004, w); float t = max(h.x, max(h.y, h.z))-0.25; w = max(h-t, 0.0); w /= w.x+w.y+w.z; float v = texture2D(map, big.yx).g, wet = smoothstep(0.25, 0.75, vMix.w*1.35-0.5*v);
       diffuseColor.rgb *= (a*w.x + b*w.y + c*w.z)*${bright.toFixed(3)}*(0.75+0.5*smoothstep(0.05, 0.5, v)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*0.45+uAir*0.05, wet); }`);
     else if (bright !== 1) f = f.replace('#include <map_fragment>', `#include <map_fragment>\n diffuseColor.rgb *= ${bright.toFixed(3)};`);
+    if (ground) f = f.replace('#include <normal_fragment_maps>', `if (length(vRay) < 38.0) { vec2 a = texture2D(nA, vW.xz*${scales[0].toFixed(3)}).xy*2.0-1.0, b = texture2D(nB, vW.xz*${scales[1].toFixed(3)}).xy*2.0-1.0, q = (a*vMix.x+b*vMix.y)*(1.0-0.6*vMix.w)*(1.0-smoothstep(20.0, 38.0, length(vRay))); normal = normalize(normal + mat3(viewMatrix)*vec3(q.x, 0.0, -q.y)*0.9); }`).replace('#include <opaque_fragment>', `{ float fr = pow(1.0-clamp(dot(-normalize(vRay), vec3(0.0, 1.0, 0.0)), 0.0, 1.0), 3.0); outgoingLight = mix(outgoingLight, uAir, smoothstep(0.35, 0.9, vMix.w)*(0.06+0.42*fr)); }\n#include <opaque_fragment>`);
+    if (rim) f = f.replace('#include <opaque_fragment>', `{ float e = pow(1.0-clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0); outgoingLight += (uAir*0.55 + 0.25)*diffuseColor.rgb*e*${(rim*2.4).toFixed(2)}; }\n#include <opaque_fragment>`);
     if (strata) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n { float b = vW.y*0.34 + 0.9*sin(vW.x*0.021+vW.z*0.017); diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(${strata[0]}), vec3(${strata[1]}), smoothstep(0.25, 0.75, 0.5+0.3*sin(b*2.1)+0.2*sin(b*5.7+1.3))), ${(detail.strataAmount ?? .7).toFixed(2)}); }`);
+    if (kind === 'rock') f = f.replace('#include <normal_fragment_begin>', '{ vec3 c = diffuseColor.rgb; c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.6); diffuseColor.rgb = c/(1.0+0.35*c); }\n#include <normal_fragment_begin>');
     if (leaf) f = f.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 1.0-0.55*vShut;').replace('#include <alphatest_fragment>', '{ vec2 px = vMapUv*vec2(textureSize(map, 0)); diffuseColor.a *= 1.0+0.14*max(0.0, log2(max(dot(dFdx(px),dFdx(px)), dot(dFdy(px),dFdy(px))))); diffuseColor.a = clamp((diffuseColor.a-0.42)/max(fwidth(diffuseColor.a), 0.0001)+0.5, 0.0, 1.0); if (diffuseColor.a < 0.05) discard; }').replace('#include <normal_fragment_begin>', C.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
     s.fragmentShader = f; };
-  m.customProgramCacheKey = () => JSON.stringify(['simple', kind, scales, tints, wind, bright, strata, detail?.strataAmount]);
-  m.clone = function () { const c = THREE.MeshStandardMaterial.prototype.clone.call(this); delete c.userData.dressed; return plain(c, { kind, detail, soils, scales, tints, wind, bright }); }; return m;
+  m.customProgramCacheKey = () => JSON.stringify(['simple', rim, kind, scales, tints, wind, bright, strata, detail?.strataAmount]);
+  m.clone = function () { const c = THREE.MeshStandardMaterial.prototype.clone.call(this); delete c.userData.dressed; return plain(c, { kind, detail, soils, scales, tints, wind, bright, rim }); }; return m;
 }
 export function dress(m, { kind = 'prop', detail, soils, scales = [.3, .3, .2], tints = [1, 1, 1], wind = 0, bright = 1, wet = 0, ao = true, glow = .5, card = false, dull = false, rim = 0 } = {}) {
-  if (m.userData.dressed) return m; m.userData.dressed = true; m.userData.kind = kind; if (quality.simple) return plain(m, { kind, detail, soils, scales, tints, wind, bright });
+  if (m.userData.dressed) return m; m.userData.dressed = true; m.userData.kind = kind; if (quality.simple) return plain(m, { kind, detail, soils, scales, tints, wind, bright, rim });
   const leaf = kind === 'leaf', ground = kind === 'ground', rock = kind === 'rock' && detail;
   if (leaf) { m.side = THREE.DoubleSide; m.alphaTest = .4; m.alphaToCoverage = true; m.transparent = false; m.depthWrite = true; }
   if (kind === 'rock') { m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; } // scans are open shells: their backs must not be holes
