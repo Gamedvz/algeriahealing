@@ -16,7 +16,7 @@ button{font:inherit;color:var(--ink);background:var(--pane);border:0;border-radi
 #place{left:calc(16px + var(--l));top:calc(10px + var(--t));font-size:54px;font-weight:700;line-height:.95;text-shadow:0 1px 8px #000a}#place small{font-size:24px}#clock{font-size:21px;font-variant-numeric:tabular-nums;display:block;margin-top:4px;letter-spacing:0}
 #gate{left:50%;top:calc(12px + var(--t));transform:translateX(-50%);background:var(--pane);border-radius:9px;padding:7px 14px;text-align:center;white-space:nowrap}#gate.low{color:var(--bad)}
 #have{left:calc(16px + var(--l));top:calc(112px + var(--t));display:grid;gap:6px;justify-items:start}#have div{background:var(--pane);border-radius:9px;padding:5px 11px;display:flex;align-items:center;gap:8px}#have svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#have #mate{border-left:4px solid var(--ink)}#have #mate.ok{border-color:var(--ok)}#have #mate.low{border-color:var(--bad);color:var(--bad)}#pads button.call{background:var(--bad);color:var(--night);border-color:var(--ink)}#bar{width:136px;height:9px;border-radius:5px;background:#0009;overflow:hidden}#bar i{display:block;height:100%;background:var(--sun);transform-origin:0 50%}
+#bar{width:136px;height:9px;border-radius:5px;background:#0009;overflow:hidden}#bar i{display:block;height:100%;background:var(--sun);transform-origin:0 50%}
 #top{right:calc(12px + var(--r));top:calc(10px + var(--t));display:flex;gap:6px}
 #msg{left:50%;top:27%;transform:translateX(-50%);font-size:34px;font-weight:700;text-align:center;text-shadow:0 2px 12px #000c;max-width:88vw}#msg.big{font-size:96px}#warn{left:50%;top:18%;transform:translateX(-50%);background:var(--bad);color:var(--night);border-radius:9px;padding:6px 14px;font-size:21px;white-space:nowrap}
 #stick{left:calc(26px + var(--l));bottom:calc(26px + var(--b));width:132px;height:132px;border-radius:50%;background:#171a1c80;border:2px solid #f6f1e766}#stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#f6f1e7cc}
@@ -33,12 +33,12 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-alig
 <canvas id="view" aria-label="The race"></canvas>
 <div id="hud" hidden>
 <div id="place"></div><div id="gate"></div>
-<div id="have"><div id="mate"></div><div id="ride"></div><div id="item"></div><div aria-label="Boost">Boost <span id="bar"><i></i></span></div></div>
+<div id="have"><div id="ride"></div><div id="item"></div><div aria-label="Boost">Boost <span id="bar"><i></i></span></div></div>
 <div id="top"><button id="speed" hidden>Speed</button><button id="dbg" aria-pressed="false">Debug</button><button id="quit">Maps</button></div>
 <div id="msg" aria-live="polite"></div><div id="warn" hidden></div><pre id="debug" hidden></pre>
 <div id="stick"><i></i></div><div id="pads"><button data-k="slide">Slide</button><button data-k="jump">Jump</button><button data-k="hold">Hold</button></div>
 </div>
-<section id="menu"><h1 id="title">Two people, one rope</h1><div id="table"></div><div id="maps"></div><p id="help"></p><div id="acts"><button id="go">Start race</button><button id="snd">Sound: on</button><button id="who">Credits</button></div></section>
+<section id="menu"><h1 id="title">Choose a map</h1><div id="table"></div><div id="maps"></div><p id="help"></p><div id="acts"><button id="go">Start race</button><button id="snd">Sound: on</button><button id="who">Credits</button></div></section>
 <section id="credits" hidden><h1>Credits</h1><ul></ul><button id="back">Back</button></section>
 <script type="module" src="src/race.js"></script>
 <script>if(!/[?&]debug/.test(location.search))document.getElementById('dbg').hidden=true;if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
