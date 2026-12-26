@@ -1,0 +1,11 @@
+// Real models taken apart: barrier boards, the crate and its lid. Each piece gives its mesh to the picture and its corners to the physics.
+import * as THREE from 'three';
+
+function pieces(root, scale, turn = 0) { const out = []; root.updateMatrixWorld(true); const T = new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(scale, scale, scale)), all = new THREE.Box3(); root.traverse(o => { if (!o.isMesh) return; const g = new THREE.BufferGeometry(), M = T.clone().multiply(o.matrixWorld); for (const k of ['position', 'normal', 'uv']) { const a = o.geometry.attributes[k]; if (!a) continue; const f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) f[i * a.itemSize + j] = a.getComponent(i, j); g.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize)); } g.setIndex(o.geometry.index); g.applyMatrix4(M); g.computeBoundingBox(); all.union(g.boundingBox); let name = ''; for (let p = o; p; p = p.parent) name += ' ' + p.name; out.push({ g, material: o.material, name }); });
+  const c = all.getCenter(new THREE.Vector3()); for (const p of out) p.g.translate(-c.x, -all.min.y, -c.z); return { list: out, size: all.getSize(new THREE.Vector3()) }; }
+export async function loadParts(assets) {
+  const [b, c] = await Promise.all(['items/barrier/barrier', 'items/crate/crate'].map(p => assets.read(p))), out = {}; for (const g of [b, c]) if (g) await assets.finish(g.scene, {});
+  if (b) { const raw = pieces(b.scene, 1), k = 1.12 / raw.size.y, P = pieces(b.scene, k, raw.size.z > raw.size.x ? Math.PI / 2 : 0); out.barrier = P.list.map(p => { p.g.computeBoundingBox(); const m = p.g.boundingBox.getCenter(new THREE.Vector3()); p.g.translate(-m.x, -m.y, -m.z); return { geometry: p.g, material: p.material, centre: m.toArray(), points: Array.from(p.g.attributes.position.array) }; }); }
+  if (c) { const raw = pieces(c.scene, 1), P = pieces(c.scene, .82 / Math.max(raw.size.x, raw.size.y, raw.size.z)), lid = P.list.filter(p => /lid/i.test(p.name)), body = P.list.filter(p => !/lid/i.test(p.name)), pts = L => L.flatMap(p => Array.from(p.g.attributes.position.array)); out.crate = { body: pts(body), lid: lid.length ? pts(lid) : null, bodyMeshes: body.map(p => ({ geometry: p.g, material: p.material })), lidMeshes: lid.map(p => ({ geometry: p.g, material: p.material })) }; }
+  return out;
+}

@@ -1,0 +1,1415 @@
+{
+ "canyon_valleys": {
+  "megabytes": 10.5,
+  "assets": [
+   {
+    "asset": "coast land rocks 02",
+    "kind": "model",
+    "search": "coast land rocks 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/coast_land_rocks_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "mountainside",
+    "kind": "model",
+    "search": "mountainside",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/mountainside",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "namaqualand boulder 02",
+    "kind": "model",
+    "search": "namaqualand boulder 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "namaqualand boulder 03",
+    "kind": "model",
+    "search": "namaqualand boulder 03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_03",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "namaqualand boulder 04",
+    "kind": "model",
+    "search": "namaqualand boulder 04",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_04",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "namaqualand boulder 06",
+    "kind": "model",
+    "search": "namaqualand boulder 06",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_06",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "namaqualand cliff 01",
+    "kind": "model",
+    "search": "namaqualand cliff 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_cliff_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "namaqualand cliff 02",
+    "kind": "model",
+    "search": "namaqualand cliff 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_cliff_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "quiver tree 01",
+    "kind": "model",
+    "search": "quiver tree 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/quiver_tree_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "rock 07",
+    "kind": "model",
+    "search": "rock 07",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_07",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "rock 09",
+    "kind": "model",
+    "search": "rock 09",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_09",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "rock face 01",
+    "kind": "model",
+    "search": "rock face 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/"
+   },
+   {
+    "asset": "ganges river pebbles",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "ganges river pebbles",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/ganges_river_pebbles",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/textures/"
+   },
+   {
+    "asset": "rock face 03",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rock face 03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face_03",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/textures/"
+   },
+   {
+    "asset": "rocky trail",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rocky trail",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rocky_trail",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/textures/"
+   },
+   {
+    "asset": "qwantani afternoon puresky",
+    "kind": "sky picture and sun",
+    "search": "qwantani afternoon puresky",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/qwantani_afternoon_puresky",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/sky/"
+   }
+  ],
+  "wanted": [
+   {
+    "source": "Sketchfab",
+    "search": "sandstone canyon cliff scan",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/canyon_valleys/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Sketchfab",
+    "search": "scree slope rocks photogrammetry",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/canyon_valleys/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "ambientCG",
+    "search": "Rock050, Rock051, Ground054",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/canyon_valleys/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Fab / Megascans",
+    "search": "layered sandstone cliff",
+    "licence": "Fab Standard",
+    "folder": "public/assets/maps/canyon_valleys/models/",
+    "status": "not included: site not reachable from the build machine"
+   }
+  ]
+ },
+ "mountain_forest": {
+  "megabytes": 13.4,
+  "assets": [
+   {
+    "asset": "coast land rocks 03",
+    "kind": "model",
+    "search": "coast land rocks 03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/coast_land_rocks_03",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "mountainside",
+    "kind": "model",
+    "search": "mountainside",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/mountainside",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "Fern 02, Shrub 03",
+    "kind": "model",
+    "search": "fern / shrub",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/fern_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "Rock Moss Set 01 and 02, Boulder 01, Dead Tree Trunk 01 and 02, Tree Stump 01, Root Cluster 01",
+    "kind": "model",
+    "search": "rock moss set / dead tree trunk / tree stump / root cluster",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/models",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "rock 07",
+    "kind": "model",
+    "search": "rock 07",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_07",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "rock face 01",
+    "kind": "model",
+    "search": "rock face 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "rock face 02",
+    "kind": "model",
+    "search": "rock face 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "Tank (vehicle pack), resurfaced with Poly Haven metal",
+    "kind": "model",
+    "search": "tank",
+    "source": "Quaternius",
+    "url": "https://quaternius.com",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "Fir Tree 01 and variants",
+    "kind": "model",
+    "search": "fir tree",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/fir_tree_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/"
+   },
+   {
+    "asset": "brown mud 02",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "brown mud 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/brown_mud_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/textures/"
+   },
+   {
+    "asset": "Grass Medium, photographed to cut-outs",
+    "kind": "cut-out picture",
+    "search": "grass medium",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/models",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/textures/"
+   },
+   {
+    "asset": "mud forest",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "mud forest",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/mud_forest",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/textures/"
+   },
+   {
+    "asset": "rock face",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rock face",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/textures/"
+   },
+   {
+    "asset": "Fir Sapling, photographed to cut-outs",
+    "kind": "cut-out picture",
+    "search": "fir sapling",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/models",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/textures/"
+   },
+   {
+    "asset": "Fir Tree 01, photographed for distance",
+    "kind": "cut-out picture",
+    "search": "fir tree",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/fir_tree_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/textures/"
+   },
+   {
+    "asset": "autumn field puresky",
+    "kind": "sky picture and sun",
+    "search": "autumn field puresky",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/autumn_field_puresky",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/sky/"
+   }
+  ],
+  "wanted": [
+   {
+    "source": "ambientCG",
+    "search": "Ground037, Moss002, Bark012",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/mountain_forest/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Sketchfab",
+    "search": "fallen tree photogrammetry",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/mountain_forest/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "BlenderKit",
+    "search": "mossy boulder (free filter)",
+    "licence": "CC0 or Royalty Free",
+    "folder": "public/assets/maps/mountain_forest/models/",
+    "status": "not included: site not reachable from the build machine"
+   }
+  ]
+ },
+ "algiers_city": {
+  "megabytes": 18.2,
+  "assets": [
+   {
+    "asset": "Harbor Navigation Buoy",
+    "kind": "model",
+    "search": "Harbor Navigation Buoy",
+    "source": "MisterH (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/62f7c151f4c048508b8cf5526f8588f9",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "coast rocks 05",
+    "kind": "model",
+    "search": "coast rocks 05",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/coast_rocks_05",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "concrete road barrier",
+    "kind": "model",
+    "search": "concrete road barrier",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_road_barrier",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "concrete road barrier 02",
+    "kind": "model",
+    "search": "concrete road barrier 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_road_barrier_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "Modular Urban Apartments Facade, assembled into three buildings",
+    "kind": "model",
+    "search": "modular urban apartments facade",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/modular_urban_apartments_facade",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "Lowpoly Abandoned Simple Car Prop - Game Ready",
+    "kind": "model",
+    "search": "Lowpoly Abandoned Simple Car Prop - Game Ready",
+    "source": "Rashad Ibrahimli (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/946f633dca3b4008926d7049e538008a",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "Old Car - VAZ 2107",
+    "kind": "model",
+    "search": "Old Car - VAZ 2107",
+    "source": "Arkady Gribachev (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/91270dab9d1a47c7ba7ffaaf8c8b0beb",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "metal trash can",
+    "kind": "model",
+    "search": "metal trash can",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/metal_trash_can",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "namaqualand boulder 03",
+    "kind": "model",
+    "search": "namaqualand boulder 03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_03",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "namaqualand boulder 04",
+    "kind": "model",
+    "search": "namaqualand boulder 04",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_04",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "painted wooden bench",
+    "kind": "model",
+    "search": "painted wooden bench",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/painted_wooden_bench",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "Realistic Palm Tree Free",
+    "kind": "model",
+    "search": "Realistic Palm Tree Free",
+    "source": "Next Spring (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/39052ea764c945858449e699318efa53",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "Realistic Palm Tree 4 Free",
+    "kind": "model",
+    "search": "Realistic Palm Tree 4 Free",
+    "source": "Next Spring (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/917c18d6b2d04d33950dea6e20bc074f",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "rock 07",
+    "kind": "model",
+    "search": "rock 07",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_07",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "rock face 01",
+    "kind": "model",
+    "search": "rock face 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "Fishing boat",
+    "kind": "model",
+    "search": "Fishing boat",
+    "source": "Pabooklas (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/f4b38ccf5ffb46018aa7931c0e106654",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "Dirty car",
+    "kind": "model",
+    "search": "Dirty car",
+    "source": "3D Error 404 (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/da77a8c75ddd4d7a8391912ba35735b8",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "street lamp 01",
+    "kind": "model",
+    "search": "street lamp 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/street_lamp_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "Fishing boat",
+    "kind": "model",
+    "search": "Fishing boat",
+    "source": "Aurélien Duval (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/2f894eb760ca49eca14c38c2d49058a1",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "utility box 01",
+    "kind": "model",
+    "search": "utility box 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/utility_box_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "(FREE) Żuk 3D model",
+    "kind": "model",
+    "search": "(FREE) Żuk 3D model",
+    "source": "Lionsharp Studios (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/bb4OJb5V4L0hgYjM3vtGvPB7ZMt",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/models/"
+   },
+   {
+    "asset": "asphalt 02",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "asphalt 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/asphalt_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/textures/"
+   },
+   {
+    "asset": "concrete wall 008",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "concrete wall 008",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_wall_008",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/textures/"
+   },
+   {
+    "asset": "large sandstone blocks 01",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "large sandstone blocks 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/large_sandstone_blocks_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/textures/"
+   },
+   {
+    "asset": "Realistic Palm Tree Free (picture of it)",
+    "kind": "cut-out picture",
+    "search": "Realistic Palm Tree Free (picture of it)",
+    "source": "Next Spring (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/39052ea764c945858449e699318efa53",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/algiers_city/textures/"
+   },
+   {
+    "asset": "pavement 03",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "pavement 03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/pavement_03",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/textures/"
+   },
+   {
+    "asset": "rock boulder dry",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rock boulder dry",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_boulder_dry",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/textures/"
+   },
+   {
+    "asset": "white rough plaster",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "white rough plaster",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/white_rough_plaster",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/textures/"
+   },
+   {
+    "asset": "kloofendal 43d clear puresky",
+    "kind": "sky picture and sun",
+    "search": "kloofendal 43d clear puresky",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/kloofendal_43d_clear_puresky",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/sky/"
+   }
+  ],
+  "wanted": [
+   {
+    "source": "Sketchfab",
+    "search": "date palm tree",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/algiers_city/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Sketchfab",
+    "search": "sedan car low poly realistic",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/algiers_city/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "ambientCG",
+    "search": "Asphalt025, PavingStones128",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/algiers_city/models/",
+    "status": "not included: site not reachable from the build machine"
+   }
+  ]
+ },
+ "desert_dunes": {
+  "megabytes": 8,
+  "assets": [
+   {
+    "asset": "Barrel 01",
+    "kind": "model",
+    "search": "Barrel 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/Barrel_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "coast land rocks 02",
+    "kind": "model",
+    "search": "coast land rocks 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/coast_land_rocks_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "coast land rocks 03",
+    "kind": "model",
+    "search": "coast land rocks 03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/coast_land_rocks_03",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "namaqualand boulder 03",
+    "kind": "model",
+    "search": "namaqualand boulder 03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_03",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "namaqualand boulder 04",
+    "kind": "model",
+    "search": "namaqualand boulder 04",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_04",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "namaqualand boulder 05",
+    "kind": "model",
+    "search": "namaqualand boulder 05",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_05",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "namaqualand cliff 02",
+    "kind": "model",
+    "search": "namaqualand cliff 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_cliff_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "old tyre",
+    "kind": "model",
+    "search": "old tyre",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/old_tyre",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "Realistic Palm Tree Free",
+    "kind": "model",
+    "search": "Realistic Palm Tree Free",
+    "source": "Next Spring (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/39052ea764c945858449e699318efa53",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "rock 07",
+    "kind": "model",
+    "search": "rock 07",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_07",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "rock 09",
+    "kind": "model",
+    "search": "rock 09",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_09",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "wild rooibos bush",
+    "kind": "model",
+    "search": "wild rooibos bush",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/wild_rooibos_bush",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/"
+   },
+   {
+    "asset": "aerial beach 01",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "aerial beach 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/aerial_beach_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/textures/"
+   },
+   {
+    "asset": "gravelly sand",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "gravelly sand",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/gravelly_sand",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/textures/"
+   },
+   {
+    "asset": "Realistic Palm Tree Free (picture of it)",
+    "kind": "cut-out picture",
+    "search": "Realistic Palm Tree Free (picture of it)",
+    "source": "Next Spring (Sketchfab)",
+    "url": "https://sketchfab.com/3d-models/39052ea764c945858449e699318efa53",
+    "licence": "CC BY 4.0",
+    "folder": "public/assets/maps/desert_dunes/textures/"
+   },
+   {
+    "asset": "sandstone cracks",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "sandstone cracks",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/sandstone_cracks",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/textures/"
+   },
+   {
+    "asset": "syferfontein 18d clear puresky",
+    "kind": "sky picture and sun",
+    "search": "syferfontein 18d clear puresky",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/syferfontein_18d_clear_puresky",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/sky/"
+   }
+  ],
+  "wanted": [
+   {
+    "source": "Sketchfab",
+    "search": "desert rock arch scan",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/desert_dunes/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "ambientCG",
+    "search": "Ground080 (sand), Rock035",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/desert_dunes/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Fab / Megascans",
+    "search": "desert sandstone boulder",
+    "licence": "Fab Standard",
+    "folder": "public/assets/maps/desert_dunes/models/",
+    "status": "not included: site not reachable from the build machine"
+   }
+  ]
+ },
+ "port_industrial": {
+  "megabytes": 11,
+  "assets": [
+   {
+    "asset": "Barrel 01",
+    "kind": "model",
+    "search": "Barrel 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/Barrel_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "Barrel 02",
+    "kind": "model",
+    "search": "Barrel 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/Barrel_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "cement bag",
+    "kind": "model",
+    "search": "cement bag",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/cement_bag",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "coast rocks 05",
+    "kind": "model",
+    "search": "coast rocks 05",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/coast_rocks_05",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "concrete road barrier 02",
+    "kind": "model",
+    "search": "concrete road barrier 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_road_barrier_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "Modular Factory Facade, assembled into one building",
+    "kind": "model",
+    "search": "modular factory facade",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/modular_factory_facade",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "forklift",
+    "kind": "model",
+    "search": "forklift",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/forklift",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "industrial wall lamp",
+    "kind": "model",
+    "search": "industrial wall lamp",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/industrial_wall_lamp",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "modular industrial pipes 01",
+    "kind": "model",
+    "search": "modular industrial pipes 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/modular_industrial_pipes_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "namaqualand boulder 03",
+    "kind": "model",
+    "search": "namaqualand boulder 03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_03",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "namaqualand boulder 04",
+    "kind": "model",
+    "search": "namaqualand boulder 04",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_04",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "old tyre",
+    "kind": "model",
+    "search": "old tyre",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/old_tyre",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "overhead crane",
+    "kind": "model",
+    "search": "overhead crane",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/overhead_crane",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "pallet",
+    "kind": "model",
+    "search": "pallet",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/pallet",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "portable generator",
+    "kind": "model",
+    "search": "portable generator",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/portable_generator",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "rock 07",
+    "kind": "model",
+    "search": "rock 07",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_07",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "rock face 02",
+    "kind": "model",
+    "search": "rock face 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "truck",
+    "kind": "model",
+    "search": "truck",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/truck",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "wooden crate 01",
+    "kind": "model",
+    "search": "wooden crate 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/wooden_crate_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "wooden crate 02",
+    "kind": "model",
+    "search": "wooden crate 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/wooden_crate_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/"
+   },
+   {
+    "asset": "asphalt 04",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "asphalt 04",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/asphalt_04",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/textures/"
+   },
+   {
+    "asset": "concrete floor worn 001",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "concrete floor worn 001",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/textures/"
+   },
+   {
+    "asset": "concrete wall 008",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "concrete wall 008",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_wall_008",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/textures/"
+   },
+   {
+    "asset": "container side",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "container side",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/container_side",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/textures/"
+   },
+   {
+    "asset": "corrugated iron 02",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "corrugated iron 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/corrugated_iron_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/textures/"
+   },
+   {
+    "asset": "metal plate 02",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "metal plate 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/metal_plate_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/textures/"
+   },
+   {
+    "asset": "rock boulder dry",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rock boulder dry",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_boulder_dry",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/textures/"
+   },
+   {
+    "asset": "rusty metal 02",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rusty metal 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rusty_metal_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/textures/"
+   },
+   {
+    "asset": "table mountain 1 puresky",
+    "kind": "sky picture and sun",
+    "search": "table mountain 1 puresky",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/table_mountain_1_puresky",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/sky/"
+   }
+  ],
+  "wanted": [
+   {
+    "source": "Sketchfab",
+    "search": "ship to shore gantry crane",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/port_industrial/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Sketchfab",
+    "search": "shipping container 40ft",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/port_industrial/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "ambientCG",
+    "search": "CorrugatedSteel007, Concrete034",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Kenney",
+    "search": "watercraft kit",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/port_industrial/models/",
+    "status": "not included: site not reachable from the build machine"
+   }
+  ]
+ },
+ "subway_tunnels": {
+  "megabytes": 9.3,
+  "assets": [
+   {
+    "asset": "Barrel 02",
+    "kind": "model",
+    "search": "Barrel 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/Barrel_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "caged hanging light",
+    "kind": "model",
+    "search": "caged hanging light",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/caged_hanging_light",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "cement bag",
+    "kind": "model",
+    "search": "cement bag",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/cement_bag",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "concrete road barrier",
+    "kind": "model",
+    "search": "concrete road barrier",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_road_barrier",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "concrete road barrier 02",
+    "kind": "model",
+    "search": "concrete road barrier 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_road_barrier_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "metro",
+    "kind": "model",
+    "search": "metro",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/metro",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "modular airduct circular 01",
+    "kind": "model",
+    "search": "modular airduct circular 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/modular_airduct_circular_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "modular industrial pipes 01",
+    "kind": "model",
+    "search": "modular industrial pipes 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/modular_industrial_pipes_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "mounted fluorescent lights",
+    "kind": "model",
+    "search": "mounted fluorescent lights",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/mounted_fluorescent_lights",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "namaqualand boulder 04",
+    "kind": "model",
+    "search": "namaqualand boulder 04",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_boulder_04",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "namaqualand cliff 01",
+    "kind": "model",
+    "search": "namaqualand cliff 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/namaqualand_cliff_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "painted wooden bench",
+    "kind": "model",
+    "search": "painted wooden bench",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/painted_wooden_bench",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "rock 07",
+    "kind": "model",
+    "search": "rock 07",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_07",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "rock face 01",
+    "kind": "model",
+    "search": "rock face 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "rock face 02",
+    "kind": "model",
+    "search": "rock face 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_face_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "utility box 02",
+    "kind": "model",
+    "search": "utility box 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/utility_box_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "wooden crate 01",
+    "kind": "model",
+    "search": "wooden crate 01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/wooden_crate_01",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/"
+   },
+   {
+    "asset": "concrete floor 02",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "concrete floor 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_floor_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "concrete tiles 02",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "concrete tiles 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_tiles_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "concrete wall 006",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "concrete wall 006",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/concrete_wall_006",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "gravel stones",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "gravel stones",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/gravel_stones",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "long white tiles",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "long white tiles",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/long_white_tiles",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "metal plate",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "metal plate",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/metal_plate",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "rock boulder dry",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rock boulder dry",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_boulder_dry",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "rock wall 10",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rock wall 10",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rock_wall_10",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "rusty metal 02",
+    "kind": "PBR texture (colour, normal, AO + roughness + metal)",
+    "search": "rusty metal 02",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/rusty_metal_02",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "tags",
+    "kind": "cut-out picture",
+    "search": "tags",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/tags",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/textures/"
+   },
+   {
+    "asset": "kloofendal 43d clear puresky",
+    "kind": "sky picture and sun",
+    "search": "kloofendal 43d clear puresky",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/kloofendal_43d_clear_puresky",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/sky/"
+   },
+   {
+    "asset": "metro noord",
+    "kind": "indoor light (HDRI)",
+    "search": "metro noord",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/metro_noord",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/sky/"
+   }
+  ],
+  "wanted": [
+   {
+    "source": "Sketchfab",
+    "search": "subway train car",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/subway_tunnels/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Sketchfab",
+    "search": "metro station escalator",
+    "licence": "CC0 or CC-BY only",
+    "folder": "public/assets/maps/subway_tunnels/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "ambientCG",
+    "search": "Tiles074, Concrete036",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/",
+    "status": "not included: site not reachable from the build machine"
+   },
+   {
+    "source": "Kenney",
+    "search": "train kit",
+    "licence": "CC0 1.0",
+    "folder": "public/assets/maps/subway_tunnels/models/",
+    "status": "not included: site not reachable from the build machine"
+   }
+  ]
+ }
+}
