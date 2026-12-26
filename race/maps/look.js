@@ -6,6 +6,7 @@ export const look = {
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
   uSky: { value: null }, uTurn: { value: 0 }, uHaze: { value: new THREE.Vector2(20, 200) }, // where the air starts, where it closes
   uDust: { value: new THREE.Vector4(.8, .6, .4, 0) },                                        // sandstorm or steam colour, amount
+  uAmb: { value: Array.from({ length: 6 }, () => new THREE.Vector3(1, 1, 1)) },          // the sky's light from six sides, for rough surfaces
   uAO: { value: null }, uAORect: { value: new THREE.Vector4(0, 0, 1, 1) }, uAOTall: { value: 3 },
 };
 const AIR = `
@@ -49,6 +50,30 @@ C.lights_fragment_begin = C.lights_fragment_begin.replace(call, 'sunShadow( dire
 // light 1 only lends its shadow map, so its lighting and its second shadow look-up are skipped
 { const i = C.lights_fragment_begin.indexOf('NUM_DIR_LIGHTS > 0'), a = C.lights_fragment_begin.slice(0, i); let b = C.lights_fragment_begin.slice(i); b = b.replace(/UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS/, 'UNROLLED_LOOP_INDEX < 1').replace(/(RE_Direct\( directLight[^;]*;)/, '#if UNROLLED_LOOP_INDEX == 0\n$1\n#endif'); if (!/INDEX < 1/.test(b) || !/INDEX == 0/.test(b)) throw new Error('three.js changed its light loop'); C.lights_fragment_begin = a + b; }
 
+// Phones: a rough surface shows only the average of the sky, so six stored colours replace the look-ups in the blurred sky picture.
+// Smooth surfaces (wet mud, metal, water) still read the real picture.
+C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace('vec3 getIBLIrradiance(', `#ifdef LITE_AMB
+	uniform vec3 uAmb[6]; vec3 sixSides(vec3 n){ vec3 q = n*n; return (n.x > 0.0 ? uAmb[0] : uAmb[1])*q.x + (n.y > 0.0 ? uAmb[2] : uAmb[3])*q.y + (n.z > 0.0 ? uAmb[4] : uAmb[5])*q.z; }
+	#endif
+	vec3 getIBLIrradiance(`).replace('vec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );', `#ifdef LITE_AMB
+			return PI * sixSides(worldNormal) * envMapIntensity;
+			#endif
+			vec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );`).replace('vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );', `#ifdef LITE_AMB
+			if (roughness > 0.55) return sixSides(reflectVec) * envMapIntensity;
+			#endif
+			vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );`);
+if (C.envmap_physical_pars_fragment.split('LITE_AMB').length !== 4) throw new Error('three.js changed its sky light');
+// ask the real material what light a white rough wall gets from each side
+export function skySides(renderer, scene) {
+  const t = new THREE.WebGLRenderTarget(1, 1, { type: THREE.FloatType }), s = new THREE.Scene(), c = new THREE.PerspectiveCamera(20, 1, .1, 10), m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, specularIntensity: 0, side: THREE.DoubleSide, fog: false }), o = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), m), px = new Float32Array(4), was = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate;
+  s.environment = scene.environment; s.environmentRotation.copy(scene.environmentRotation); s.environmentIntensity = 1; s.add(o); renderer.shadowMap.autoUpdate = false;
+  try { [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach((d, i) => { const n = new THREE.Vector3(...d); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); c.position.copy(n); c.up.set(0, d[1] ? 0 : 1, d[1] ? 1 : 0); c.lookAt(0, 0, 0); renderer.setRenderTarget(t); renderer.render(s, c); renderer.readRenderTargetPixels(t, 0, 0, 1, 1, px); look.uAmb.value[i].set(px[0], px[1], px[2]); }); } finally { renderer.setRenderTarget(was); renderer.shadowMap.autoUpdate = auto; t.dispose(); m.dispose(); o.geometry.dispose(); }
+  return look.uAmb.value;
+}
+
+// the air belongs to the light, so it is mixed in before the picture is turned into screen colours; the look is then the same with and without the glow step
+C.tonemapping_fragment = C.fog_fragment + '\n' + C.tonemapping_fragment; C.fog_fragment = '';
+
 const AO = `uniform sampler2D uAO; uniform vec4 uAORect; uniform float uAOTall; varying vec3 vW;
 float contact(){ vec2 a = texture2D(uAO, (vW.xz-uAORect.xy)/uAORect.zw).rg; return mix(a.r, 1.0, smoothstep(0.0, uAOTall, vW.y-a.g)); }`;
 // colours far from the surface's own mean are pulled in: no pepper and salt at a distance
@@ -69,14 +94,14 @@ export function dress(m, { kind = 'prop', detail, soils, scales = [.3, .3, .2], 
   const leaf = kind === 'leaf', ground = kind === 'ground', rock = kind === 'rock' && detail;
   if (leaf) { m.side = THREE.DoubleSide; m.alphaTest = .4; m.alphaToCoverage = true; m.transparent = false; m.depthWrite = true; }
   if (kind === 'rock') { m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; } // scans are open shells: their backs must not be holes
-  m.defines = { ...(m.defines || {}), SUN_SOFT: quality.soft, SUN_TAPS: quality.taps }; const lite = quality.lite; if (lite && leaf) Object.assign(m.defines, { NO_MOVING: 1, SUN_TAPS: 3 });
+  m.defines = { ...(m.defines || {}), SUN_SOFT: quality.soft, SUN_TAPS: quality.taps }; const lite = quality.lite; if (lite) m.defines.LITE_AMB = 1; if (lite && leaf) Object.assign(m.defines, { NO_MOVING: 1, SUN_TAPS: 3 });
   const own = {}; if (rock) Object.assign(own, { dMap: { value: detail.map }, dNor: { value: detail.nor } });
   if (ground) Object.assign(own, { mB: { value: soils[1].diff }, nB: { value: soils[1].nor }, aB: { value: soils[1].arm }, mC: { value: soils[2].diff }, nC: { value: soils[2].nor }, aC: { value: soils[2].arm }, tA: { value: new THREE.Color().setScalar(1).fromArray([].concat(tints[0], tints[0], tints[0]).slice(0, 3)) }, tB: { value: new THREE.Color().fromArray([].concat(tints[1], tints[1], tints[1]).slice(0, 3)) }, tC: { value: new THREE.Color().fromArray([].concat(tints[2], tints[2], tints[2]).slice(0, 3)) } });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, look, own);
-    s.vertexShader = `varying vec3 vW; uniform float uTime;\n${ground ? 'attribute vec4 mix4; varying vec4 vMix;' : ''}${leaf ? 'attribute float vao; varying float vShut;' : ''}\n` + s.vertexShader
+    s.vertexShader = `varying vec3 vW; uniform float uTime;\n${ground ? 'attribute vec4 mix4; varying vec4 vMix;' + (lite ? 'uniform sampler2D map, mB, mC; varying vec3 lA, lB, lC;' : '') : ''}${leaf ? 'attribute float vao; varying float vShut;' : ''}\n` + s.vertexShader
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        ${ground ? 'vMix = mix4;' : ''}${leaf ? 'vShut = vao;' : ''}
+        ${ground ? 'vMix = mix4;' + (lite ? 'lA = textureLod(map, vec2(0.5), 12.0).rgb; lB = textureLod(mB, vec2(0.5), 12.0).rgb; lC = textureLod(mC, vec2(0.5), 12.0).rgb;' : '') : ''}${leaf ? 'vShut = vao;' : ''}
         ${wind ? `{ vec3 o = vec3(0.0);
         #ifdef USE_INSTANCING
           o = instanceMatrix[3].xyz;
@@ -88,7 +113,7 @@ export function dress(m, { kind = 'prop', detail, soils, scales = [.3, .3, .2], 
           q = instanceMatrix*q;
         #endif
           vW = (modelMatrix*q).xyz; }`);
-    let f = `${AO}\n${rock || ground ? TRI + (lite ? TRIG : '') : ''}\nuniform vec3 uSun, uSunCol;\n${lite ? 'vec3 gQx, gQy; vec2 gAx, gAy, gBx, gBy;' : ''}${rock ? 'uniform sampler2D dMap, dNor; vec3 dW;' : ''}\n${ground ? 'varying vec4 vMix; uniform sampler2D mB, nB, aB, mC, nC, aC; uniform vec3 tA, tB, tC; vec3 gW, gT; vec2 gA, gB; float gWet;' : ''}\n` + s.fragmentShader;
+    let f = `${AO}\n${rock || ground ? TRI + (lite ? TRIG : '') : ''}\nuniform vec3 uSun, uSunCol;\n${lite ? 'vec3 gQx, gQy; vec2 gAx, gAy, gBx, gBy;' : ''}${rock ? 'uniform sampler2D dMap, dNor; vec3 dW; float gNear;' : ''}\n${ground ? 'varying vec4 vMix; ' + (lite ? 'varying vec3 lA, lB, lC; ' : '') + 'uniform sampler2D mB, nB, aB, mC, nC, aC; uniform vec3 tA, tB, tC; vec3 gW, gT; vec2 gA, gB; float gWet;' : ''}\n` + s.fragmentShader;
     if (ao) f = f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
       { float k = contact(); reflectedLight.indirectDiffuse *= k; reflectedLight.indirectSpecular *= k*k; reflectedLight.directDiffuse *= 0.55+0.45*k; }`);
     if (leaf) f = f.replace('#include <normal_fragment_begin>', C.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
@@ -99,25 +124,25 @@ export function dress(m, { kind = 'prop', detail, soils, scales = [.3, .3, .2], 
     if (bright !== 1) f = f.replace('#include <map_fragment>', `#include <map_fragment>\n diffuseColor.rgb *= ${bright.toFixed(3)};`);
     if (rock) f = f.replace('#include <map_fragment>', `#include <map_fragment>
         { vec3 fn = normalize(cross(dFdx(vW), dFdy(vW))); dW = pow(abs(fn), vec3(4.0)); dW /= dW.x+dW.y+dW.z;
-          ${lite ? 'gQx = dFdx(vW)*' + detail.scale.toFixed(3) + '; gQy = dFdy(vW)*' + detail.scale.toFixed(3) + ';' : ''} vec3 d = ${lite ? 'triG' : 'tri'}(dMap, vW*${detail.scale.toFixed(3)}, dW${lite ? ', gQx, gQy' : ''}).rgb; float l = dot(d, vec3(0.3,0.6,0.1)); diffuseColor.rgb *= ${bright.toFixed(3)}*mix(1.0, clamp(l/${(detail.mean || .3).toFixed(3)}, 0.35, 1.9), ${(detail.strength ?? .6).toFixed(2)});
+          ${lite ? 'gQx = dFdx(vW)*' + detail.scale.toFixed(3) + '; gQy = dFdy(vW)*' + detail.scale.toFixed(3) + ';' : ''} gNear = ${lite ? '1.0-smoothstep(13.0, 21.0, length(vRay))' : '1.0'}; if (gNear > 0.0){ vec3 d = ${lite ? 'triG' : 'tri'}(dMap, vW*${detail.scale.toFixed(3)}, dW${lite ? ', gQx, gQy' : ''}).rgb; float l = dot(d, vec3(0.3,0.6,0.1)); diffuseColor.rgb *= mix(1.0, clamp(l/${(detail.mean || .3).toFixed(3)}, 0.35, 1.9), ${(detail.strength ?? .6).toFixed(2)}*gNear); } diffuseColor.rgb = diffuseColor.rgb*${bright.toFixed(3)};
           ${detail.strata ? `float b = vW.y*0.34 + 0.9*sin(vW.x*0.021+vW.z*0.017) + 0.25*sin(vW.x*0.13-vW.z*0.11); float k1 = 0.5+0.5*sin(b*2.1), k2 = 0.5+0.5*sin(b*5.7+1.3), k3 = 0.5+0.5*sin(b*13.1);
           diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(${detail.strata[0]}), vec3(${detail.strata[1]}), smoothstep(0.25, 0.75, k1*0.6+k2*0.3+k3*0.1)), ${(detail.strataAmount ?? .7).toFixed(2)});` : ''} }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${lite ? `normal = normalize(normal + (viewMatrix*vec4(triN(dNor, vW*${detail.scale.toFixed(3)}, dW, gQx, gQy)*${(detail.bump ?? .8).toFixed(2)}, 0.0)).xyz);` : `{ vec3 p = vW*${detail.scale.toFixed(3)}; vec2 nx = texture2D(dNor, p.zy).xy*2.0-1.0, ny = texture2D(dNor, p.xz).xy*2.0-1.0, nz = texture2D(dNor, p.xy).xy*2.0-1.0;
+        ${lite ? `if (gNear > 0.0) normal = normalize(normal + (viewMatrix*vec4(gNear*triN(dNor, vW*${detail.scale.toFixed(3)}, dW, gQx, gQy)*${(detail.bump ?? .8).toFixed(2)}, 0.0)).xyz);` : `{ vec3 p = vW*${detail.scale.toFixed(3)}; vec2 nx = texture2D(dNor, p.zy).xy*2.0-1.0, ny = texture2D(dNor, p.xz).xy*2.0-1.0, nz = texture2D(dNor, p.xy).xy*2.0-1.0;
           vec3 add = vec3(0.0, nx.y, nx.x)*dW.x + vec3(ny.x, 0.0, -ny.y)*dW.y + vec3(nz.x, nz.y, 0.0)*dW.z; normal = normalize(normal + (viewMatrix*vec4(add*${(detail.bump ?? .8).toFixed(2)}, 0.0)).xyz); }`}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${CALM}`).replace(`diffuseColor.rgb *= ${bright.toFixed(3)};`, '').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = max(roughnessFactor, 0.78);');
     if (ground) f = f
       .replace('#include <map_fragment>', `gA = vW.xz*${scales[0].toFixed(3)}; gB = vW.xz*${scales[1].toFixed(3)}; { vec3 fn = normalize(cross(dFdx(vW), dFdy(vW))); gT = pow(abs(fn), vec3(4.0)); gT /= gT.x+gT.y+gT.z; }
         ${lite ? `gAx = dFdx(gA); gAy = dFdy(gA); gBx = dFdx(gB); gBy = dFdy(gB); gQx = dFdx(vW)*${scales[2].toFixed(3)}; gQy = dFdy(vW)*${scales[2].toFixed(3)}; vec3 a = vec3(0.0), a2 = vec3(1.0), b = a, b2 = a2, c = a, c2 = a2;
         if (vMix.x > 0.004) a = textureGrad(map, gA, gAx, gAy).rgb; if (vMix.x > 0.004 || vMix.w > 0.01) a2 = textureGrad(map, gA.yx*0.23+0.37, gAx.yx*0.23, gAy.yx*0.23).rgb; if (vMix.y > 0.004){ b = textureGrad(mB, gB, gBx, gBy).rgb; b2 = textureGrad(mB, gB.yx*0.21+0.7, gBx.yx*0.21, gBy.yx*0.21).rgb; } if (vMix.z > 0.004){ vec3 q = vW*${scales[2].toFixed(3)}; c = triG(mC, q, gT, gQx, gQy).rgb; c2 = triG(mC, q*0.19+0.3, gT, gQx*0.19, gQy*0.19).rgb; }` : `vec3 a = texture2D(map, gA).rgb, a2 = texture2D(map, gA.yx*0.23+0.37).rgb, b = texture2D(mB, gB).rgb, b2 = texture2D(mB, gB.yx*0.21+0.7).rgb, c = tri(mC, vW*${scales[2].toFixed(3)}, gT).rgb, c2 = tri(mC, vW*${(scales[2] * .19).toFixed(4)}+0.3, gT).rgb;`}
-        vec3 lA = textureLod(map, vec2(0.5), 12.0).rgb, lB = textureLod(mB, vec2(0.5), 12.0).rgb, lC = textureLod(mC, vec2(0.5), 12.0).rgb;
+        ${lite ? '' : 'vec3 lA = textureLod(map, vec2(0.5), 12.0).rgb, lB = textureLod(mB, vec2(0.5), 12.0).rgb, lC = textureLod(mC, vec2(0.5), 12.0).rgb;'}
         a *= tA*mix(vec3(1.0), a2/lA, 0.55); b *= tB*mix(vec3(1.0), b2/lB, 0.55); c *= tC*mix(vec3(1.0), c2/lC, 0.7);
         vec3 h = vMix.xyz + 0.55*vec3(dot(a, vec3(0.6))/dot(lA*tA, vec3(0.6)), dot(b, vec3(0.6))/dot(lB*tB, vec3(0.6)), dot(c, vec3(0.6))/dot(lC*tC, vec3(0.6)))*step(0.004, vMix.xyz)*0.5; float t = max(h.x, max(h.y, h.z))-0.22; gW = max(h-t, 0.0); gW /= gW.x+gW.y+gW.z;
         gWet = clamp(vMix.w*1.35 - 0.55*(a2.g/lA.g)*vMix.w - 0.02, 0.0, 1.0); gWet = smoothstep(0.12, 0.5, gWet);
         diffuseColor.rgb = calm(a*gW.x + b*gW.y + c*gW.z, lA*tA*gW.x + lB*tB*gW.y + lC*tC*gW.z)*${bright.toFixed(3)}*mix(1.0, 0.42, gWet);`)
       .replace('#include <roughnessmap_fragment>', `${lite ? `vec3 arm = vec3(0.0); if (gW.x > 0.01) arm += textureGrad(roughnessMap, gA, gAx, gAy).rgb*gW.x; if (gW.y > 0.01) arm += textureGrad(aB, gB, gBx, gBy).rgb*gW.y; if (gW.z > 0.01) arm += triG(aC, vW*${scales[2].toFixed(3)}, gT, gQx, gQy).rgb*gW.z;` : `vec3 arm = texture2D(roughnessMap, gA).rgb*gW.x + texture2D(aB, gB).rgb*gW.y + tri(aC, vW*${scales[2].toFixed(3)}, gT).rgb*gW.z;`} float roughnessFactor = mix(clamp(arm.g, 0.3, 1.0), 0.06, gWet);`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = 0.0;')
-      .replace('#include <normal_fragment_maps>', `{ ${lite ? `vec3 up = vec3(0.0), si = up; if (gW.x > 0.01){ vec2 n = textureGrad(normalMap, gA, gAx, gAy).xy*2.0-1.0; up += vec3(n.x, 0.0, -n.y)*gW.x; } if (gW.y > 0.01){ vec2 n = textureGrad(nB, gB, gBx, gBy).xy*2.0-1.0; up += vec3(n.x, 0.0, -n.y)*gW.y; } if (gW.z > 0.01) si = triN(nC, vW*${scales[2].toFixed(3)}, gT, gQx, gQy);` : `vec3 q = vW*${scales[2].toFixed(3)}; vec2 na = texture2D(normalMap, gA).xy*2.0-1.0, nb = texture2D(nB, gB).xy*2.0-1.0, nx = texture2D(nC, q.zy).xy*2.0-1.0, ny = texture2D(nC, q.xz).xy*2.0-1.0, nz = texture2D(nC, q.xy).xy*2.0-1.0;
+      .replace('#include <normal_fragment_maps>', `{ ${lite ? `float nr = 1.0-smoothstep(22.0, 34.0, length(vRay)); vec3 up = vec3(0.0), si = up; if (nr > 0.0){ if (gW.x > 0.01){ vec2 n = textureGrad(normalMap, gA, gAx, gAy).xy*2.0-1.0; up += vec3(n.x, 0.0, -n.y)*gW.x; } if (gW.y > 0.01){ vec2 n = textureGrad(nB, gB, gBx, gBy).xy*2.0-1.0; up += vec3(n.x, 0.0, -n.y)*gW.y; } if (gW.z > 0.01) si = triN(nC, vW*${scales[2].toFixed(3)}, gT, gQx, gQy); up *= nr; si *= nr; }` : `vec3 q = vW*${scales[2].toFixed(3)}; vec2 na = texture2D(normalMap, gA).xy*2.0-1.0, nb = texture2D(nB, gB).xy*2.0-1.0, nx = texture2D(nC, q.zy).xy*2.0-1.0, ny = texture2D(nC, q.xz).xy*2.0-1.0, nz = texture2D(nC, q.xy).xy*2.0-1.0;
           vec3 up = vec3(na.x, 0.0, -na.y)*gW.x + vec3(nb.x, 0.0, -nb.y)*gW.y, si = vec3(0.0, nx.y, nx.x)*gT.x + vec3(ny.x, 0.0, -ny.y)*gT.y + vec3(nz.x, nz.y, 0.0)*gT.z;`} vec3 wn = normalize((vec4(normal, 0.0)*viewMatrix).xyz);
           wn = normalize(wn + (up + si*gW.z*1.2)*(1.0-0.93*gWet)); if (gWet > 0.5) wn = normalize(mix(wn, vec3(0.0,1.0,0.0), 0.5)); normal = normalize((viewMatrix*vec4(wn, 0.0)).xyz); }`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= arm.r;\n#include <aomap_fragment>');
@@ -133,7 +158,7 @@ export function skyDome(tex) {
     vertexShader: 'varying vec3 vRay; void main(){ vRay = position; gl_Position = (projectionMatrix*vec4(mat3(viewMatrix)*position, 1.0)).xyww; }',
     fragmentShader: `uniform sampler2D map; varying vec3 vRay; ${AIR}
       void main(){ vec3 d = normalize(vRay); float e = asin(clamp(d.y,-1.,1.))*0.63661977; vec3 c = textureLod(map, vec2(fract(atan(d.z, d.x)*0.15915494+0.5+uTurn), clamp(1.0-e, 0.001, 0.999)), 0.0).rgb;
-        gl_FragColor = vec4(mix(mix(c, uDust.rgb, uDust.a), airColor(d), 1.0-smoothstep(0.0, 0.16+0.5*uDust.a, d.y)), 1.0); }` }));
+        gl_FragColor = vec4(mix(mix(c, uDust.rgb, uDust.a), airColor(d), 1.0-smoothstep(0.0, 0.16+0.5*uDust.a, d.y)), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }` }));
   o.frustumCulled = false; o.renderOrder = 5; return o;
 }
 
@@ -145,7 +170,7 @@ export function puffs(rows, { color, opacity = .3, rise = 1, drift = [0, 0], lif
       void main(){ float t = fract(uTime*iB.x/${life.toFixed(1)}+iB.y); vU = uv*2.0-1.0; vA = smoothstep(0.0,0.15,t)*(1.0-smoothstep(0.45,1.0,t)); float s = iA.w*(1.0+t*${grow.toFixed(2)}), a = iB.y*6.28+t*(iB.y-0.5)*3.0; vec2 q = mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy*s*vec2(${stretch.toFixed(2)},1.0);
         vec3 w = iA.xyz + vec3(${drift[0].toFixed(2)},${rise.toFixed(2)},${drift[1].toFixed(2)})*t*${life.toFixed(1)}*vec3(1.0, 1.0-0.35*t, 1.0); vec4 v = viewMatrix*vec4(w,1.0); v.xy += q; vRay = w-cameraPosition; vA *= smoothstep(1.0, 6.0, length(vRay)); gl_Position = projectionMatrix*v; }`,
     fragmentShader: `uniform vec3 col; uniform float op; varying vec2 vU; varying float vA; varying vec3 vRay; ${AIR}
-      void main(){ float r = dot(vU,vU); if (r > 1.0) discard; float a = op*vA*pow(1.0-r, 1.6)*(0.75+0.25*sin(vU.x*5.0+vA*7.0)*cos(vU.y*4.0)); gl_FragColor = vec4(mix(col, airColor(vRay), airAmount(length(vRay))), a); }` });
+      void main(){ float r = dot(vU,vU); if (r > 1.0) discard; float a = op*vA*pow(1.0-r, 1.6)*(0.75+0.25*sin(vU.x*5.0+vA*7.0)*cos(vU.y*4.0)); gl_FragColor = vec4(mix(col, airColor(vRay), airAmount(length(vRay))), a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }` });
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 20; o.userData.fx = true; return o;
 }
 

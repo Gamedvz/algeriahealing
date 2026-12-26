@@ -4,7 +4,7 @@ import * as THREE from 'three';
 const V = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 export class Post {
   constructor(renderer) {
-    const gl = renderer.getContext(); this.r = renderer; this.ok = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); this.scale = 1; this.glow = true; if (!this.ok) return;
+    const gl = renderer.getContext(); this.r = renderer; this.ok = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); this.scale = 1; this.glow = true; this.straight = false; this._veil(); if (!this.ok) return;
     const T = (samples, type, depth) => new THREE.WebGLRenderTarget(4, 4, { samples, type, format: type === THREE.HalfFloatType ? THREE.RGBAFormat : THREE.RGBFormat, depthBuffer: depth, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), light = gl.getExtension('EXT_color_buffer_float') ? THREE.UnsignedInt101111Type : THREE.HalfFloatType;
     this.rt = T(4, light, true); this.a = T(0, light, false); this.b = T(0, light, false); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.quad); this.scene.matrixWorldAutoUpdate = false;
     const mat = (uniforms, fragmentShader, toneMapped = false) => new THREE.ShaderMaterial({ uniforms, vertexShader: V, fragmentShader, depthTest: false, depthWrite: false, toneMapped });
@@ -16,12 +16,22 @@ export class Post {
         gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n gl_FragColor.rgb += (fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))-0.5)/255.0; }`, true);
     this.size = new THREE.Vector2();
   }
+  // Straight to the screen: the chip smooths the edges inside itself instead of in memory. Darker corners and the sun's haze are one thin sheet on top
+  _veil() { this.edge = true; this.sun = { d: null, c: new THREE.Color() }; this.veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { asp: { value: 1 }, at: { value: new THREE.Vector3() }, col: { value: new THREE.Color() } }, vertexShader: V, fragmentShader: 'uniform float asp; uniform vec3 at, col; varying vec2 v; void main(){ vec2 q = (v-0.5)*vec2(min(asp, 1.0)*0.4+0.6, 1.0), s = (v*2.0-1.0-at.xy)*vec2(asp, 1.0); float a = 1.0-pow(1.0-0.3*smoothstep(0.18, 0.66, dot(q, q)*1.35), 0.45); gl_FragColor = vec4(col*at.z*exp(-dot(s, s)*1.1), a); }' })); this.veil.frustumCulled = false; this.vs = new THREE.Scene(); this.vs.add(this.veil); this.vc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this._p = new THREE.Vector3(); }
+  _edge(camera) { const r = this.r, U = this.veil.material.uniforms, s = r.getDrawingBufferSize(this.size); U.asp.value = s.x / s.y; U.at.value.z = 0; if (this.sun.d) { const p = this._p.copy(this.sun.d).transformDirection(camera.matrixWorldInverse); if (p.z < -.15) { const f = Math.min(1, (-p.z - .15) * 3); p.applyMatrix4(camera.projectionMatrix); U.at.value.set(p.x, p.y, .13 * f); const c = this.sun.c, m = Math.max(c.r, c.g, c.b) || 1; U.col.value.copy(c).multiplyScalar(1 / m); } } const auto = r.shadowMap.autoUpdate, clear = r.autoClear; r.shadowMap.autoUpdate = false; r.autoClear = false; r.render(this.vs, this.vc); r.autoClear = clear; r.shadowMap.autoUpdate = auto; }
+  // the same plain picture both ways, each time waiting for the chip; the colours do not matter here, only the time
+  compare(scene, camera, all = true) {
+    const r = this.r, gl = r.getContext(), px = new Uint8Array(4), keep = [this.straight, this.glow, scene.overrideMaterial], flat = scene.overrideMaterial = new THREE.MeshBasicMaterial(), T = { straight: [], post: [], plain: [], rough: [] };
+    const go = (k, a, glow, samples) => { this.straight = a; this.glow = glow; if (this.rt.samples !== samples) { this.rt.samples = samples; this.rt.dispose(); } const t = performance.now(); this.draw(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); T[k].push(performance.now() - t); };
+    try { for (const [k, ...a] of [['straight', true, true, 4], ['post', false, true, 4], ['plain', false, false, 4], ['rough', false, true, 0]]) { if (!all || k === 'straight' || k === 'post') continue; for (let i = 0; i < 9; i++) go(k, ...a); T[k].splice(0, 2); } for (let i = 0; i < 12; i++) { go('straight', true, true, 4); go('post', false, true, 4); } T.straight.splice(0, 3); T.post.splice(0, 3); /* in turn, so that a chip that warms up or speeds up treats both alike */ } finally { if (this.rt.samples !== 4) { this.rt.samples = 4; this.rt.dispose(); } [this.straight, this.glow, scene.overrideMaterial] = keep; flat.dispose(); }
+    const o = {}; for (const k in T) if (T[k].length) o[k] = T[k].sort((a, b) => a - b)[T[k].length >> 1]; return o;
+  }
   // the target every material must be prepared for
-  target() { return this.ok ? this.rt : null; }
+  target() { return this.ok && !this.straight ? this.rt : null; }
   fit() { const s = this.r.getDrawingBufferSize(this.size), t = this.rt; if (t.width !== s.x || t.height !== s.y) { t.setSize(s.x, s.y); this.a.setSize(Math.max(4, s.x >> 3), Math.max(4, s.y >> 3)); this.b.setSize(this.a.width, this.a.height); } return s; }
   pass(m, to) { this.quad.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam); }
   draw(scene, camera, seen) {
-    const r = this.r; if (!this.ok) { r.render(scene, camera); seen?.(); return; }
+    const r = this.r; if (!this.ok || this.straight) { r.setRenderTarget(null); r.render(scene, camera); seen?.(); if (this.edge) this._edge(camera); return; }
     const s = this.fit(), t = this.rt, k = Math.min(1, this.scale), w = Math.max(8, Math.round(s.x * k)), h = Math.max(8, Math.round(s.y * k)); t.viewport.set(0, 0, w, h); t.scissor.set(0, 0, w, h); t.scissorTest = true; r.setRenderTarget(t); r.render(scene, camera); seen?.();
     const auto = r.shadowMap.autoUpdate, clear = r.autoClear; r.shadowMap.autoUpdate = false; r.autoClear = false; const kx = w / s.x, ky = h / s.y;
     if (this.glow) { const T = this.take.uniforms; T.m.value = t.texture; T.k.value.set(kx, ky); T.p.value.set(1 / s.x, 1 / s.y); this.pass(this.take, this.a); const B = this.blur.uniforms; B.m.value = this.a.texture; B.p.value.set(1.6 / this.a.width, 0); this.pass(this.blur, this.b); B.m.value = this.b.texture; B.p.value.set(0, 1.6 / this.a.height); this.pass(this.blur, this.a); }
