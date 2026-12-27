@@ -1,41 +1,5 @@
 [
  {
-  "folder": "public/assets/mounts/camel",
-  "name": "Camel",
-  "author": "eb78",
-  "url": "https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "sizes, compression"
- },
- {
-  "folder": "public/assets/mounts/chicken",
-  "name": "Chicken",
-  "author": "MAXDESIGN-3D",
-  "url": "https://sketchfab.com/3d-models/chicken-4ab19d3a675343959815ae770f8b178e",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, matte feathers, movements cut out"
- },
- {
-  "folder": "public/assets/mounts/dolphin",
-  "name": "Dolphin - animated - marine mammals series",
-  "author": "nolanfa",
-  "url": "https://sketchfab.com/3d-models/dolphin-animated-marine-mammals-series-f4abb460956240f98b7a6f19cc3037a1",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, round shading, helper plane removed, compression"
- },
- {
-  "folder": "public/assets/mounts/turtle",
-  "name": "Sea Turtle",
-  "author": "Eloi",
-  "url": "https://sketchfab.com/3d-models/sea-turtle-23dcb315dea44f5082b020b04710bd31",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, compression"
- },
- {
   "folder": "public/assets/items/lasso",
   "name": "Coiled Rope 2",
   "author": "TepidGames",
@@ -81,53 +45,8 @@
   "changed": "size, compression"
  },
  {
-  "folder": "public/assets/items/barrier",
-  "name": "Wooden barricade",
-  "author": "BlackMike",
-  "url": "https://sketchfab.com/3d-models/wooden-barricade-4de45fef6da2497c828ef76d195e9f7f",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "split into loose boards, size"
- },
- {
-  "folder": "public/assets/mounts/donkey",
-  "name": "Donkey, Animated Animals",
-  "author": "Quaternius",
-  "url": "https://quaternius.com/",
-  "licence": "CC0 1.0",
-  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "changed": "smooth shading, size"
- },
- {
-  "folder": "public/assets/mounts/bull",
-  "name": "Bull, Animated Animals",
-  "author": "Quaternius",
-  "url": "https://quaternius.com/",
-  "licence": "CC0 1.0",
-  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "changed": "smooth shading, size"
- },
- {
-  "folder": "public/assets/mounts/cow",
-  "name": "Cow, Animated Animals",
-  "author": "Quaternius",
-  "url": "https://quaternius.com/",
-  "licence": "CC0 1.0",
-  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "changed": "smooth shading, size"
- },
- {
   "folder": "public/assets/items/axe",
   "name": "Axe",
-  "author": "Poly Haven",
-  "url": "https://polyhaven.com/",
-  "licence": "CC0 1.0",
-  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "changed": "size, compression"
- },
- {
-  "folder": "public/assets/items/crate",
-  "name": "Wooden crate",
   "author": "Poly Haven",
   "url": "https://polyhaven.com/",
   "licence": "CC0 1.0",
@@ -141,7 +60,7 @@
   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
   "licence": "MIT",
   "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
-  "changed": "one shared skeleton, textures, compression"
+  "changed": "only the bone positions are used, under brick bodies made for this game"
  },
  {
   "folder": "public/assets/animations/player",
@@ -151,87 +70,6 @@
   "licence": "CC0 1.0",
   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "changed": "moved onto the shared skeleton"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/rowboat.glb",
-  "name": "Fishing boat",
-  "author": "Pabooklas",
-  "url": "https://sketchfab.com/3d-models/fishing-boat-f4b38ccf5ffb46018aa7931c0e106654",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/trawler.glb",
-  "name": "Fishing boat",
-  "author": "Aur\u00e9lien Duval",
-  "url": "https://sketchfab.com/3d-models/fishing-boat-2f894eb760ca49eca14c38c2d49058a1",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/buoy.glb",
-  "name": "Harbor Navigation Buoy",
-  "author": "MisterH",
-  "url": "https://sketchfab.com/3d-models/harbor-navigation-buoy-62f7c151f4c048508b8cf5526f8588f9",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/palm_a.glb",
-  "name": "Realistic Palm Tree Free",
-  "author": "Next Spring",
-  "url": "https://sketchfab.com/3d-models/realistic-palm-tree-free-39052ea764c945858449e699318efa53",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/palm_b.glb",
-  "name": "Realistic Palm Tree 4 Free",
-  "author": "Next Spring",
-  "url": "https://sketchfab.com/3d-models/realistic-palm-tree-4-free-917c18d6b2d04d33950dea6e20bc074f",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/lada.glb",
-  "name": "Old Car - VAZ 2107",
-  "author": "Arkady Gribachev",
-  "url": "https://sketchfab.com/3d-models/old-car-vaz-2107-91270dab9d1a47c7ba7ffaaf8c8b0beb",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/sedan.glb",
-  "name": "Dirty car",
-  "author": "3D Error 404",
-  "url": "https://sketchfab.com/3d-models/dirty-car-da77a8c75ddd4d7a8391912ba35735b8",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/van.glb",
-  "name": "(FREE) \u017buk 3D model",
-  "author": "Lionsharp Studios",
-  "url": "https://sketchfab.com/3d-models/free-zuk-3d-model-bb4OJb5V4L0hgYjM3vtGvPB7ZMt",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/algiers_city/models/hatch.glb",
-  "name": "Lowpoly Abandoned Simple Car Prop - Game Ready",
-  "author": "Rashad Ibrahimli",
-  "url": "https://sketchfab.com/3d-models/lowpoly-abandoned-simple-car-prop-game-ready-946f633dca3b4008926d7049e538008a",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
  },
  {
   "folder": "public/assets/animations/player/throw.glb",
@@ -250,60 +88,6 @@
   "licence": "CC BY 4.0",
   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
   "changed": "movement only, shortened, compression"
- },
- {
-  "folder": "public/assets/maps/desert_dunes/models/palm_a.glb",
-  "name": "Realistic Palm Tree Free",
-  "author": "Next Spring",
-  "url": "https://sketchfab.com/3d-models/realistic-palm-tree-free-39052ea764c945858449e699318efa53",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer triangles, compression"
- },
- {
-  "folder": "public/assets/maps/subway_tunnels/models/metro.glb",
-  "name": "metro car Ezh3ru1|\u041c\u0435\u0442\u0440\u043e\u0432\u0430\u0433\u043e\u043d \u0415\u04163\u0420\u04231",
-  "author": "gildermanvladimir089",
-  "url": "https://sketchfab.com/3d-models/metro-car-ezh3ru1-31-e659ed3b224c4d3788bddcaa553267c0",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer materials, compression"
- },
- {
-  "folder": "public/assets/maps/port_industrial/models/truck.glb",
-  "name": "LCT 3000 '95 - Low poly model",
-  "author": "Daniel Zhabotinsky",
-  "url": "https://sketchfab.com/3d-models/lct-3000-95-low-poly-model-663a0953c038434a918cb85725c88ffa",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer materials, compression"
- },
- {
-  "folder": "public/assets/maps/port_industrial/models/forklift.glb",
-  "name": "Warehouse Forklift Gameready",
-  "author": "Kamran Mughal",
-  "url": "https://sketchfab.com/3d-models/warehouse-forklift-gameready-94e21059f00c4e989c6403ada034516e",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer materials, compression"
- },
- {
-  "folder": "public/assets/maps/port_industrial/models/pallet.glb",
-  "name": "Game Ready Asset - Wood Pallet",
-  "author": "poala",
-  "url": "https://sketchfab.com/3d-models/game-ready-asset-wood-pallet-c3fd982e932b4ac6951c58200d08f913",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "size, fewer materials, compression"
- },
- {
-  "folder": "public/assets/maps/subway_tunnels/textures/tags.webp",
-  "name": "Graffiti wall decals kit",
-  "author": "Jungle Jim",
-  "url": "https://sketchfab.com/3d-models/graffiti-wall-decals-kit-08828e2de72c4725b67d5ed592b17956",
-  "licence": "CC BY 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-  "changed": "six pictures, size, colour"
  },
  {
   "folder": "public/assets/sounds.bin",

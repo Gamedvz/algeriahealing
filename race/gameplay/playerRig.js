@@ -8,7 +8,7 @@ const key = n => n.replace(/^mixamorig\d*[:_]?/i, '').toLowerCase(), V = () => n
 
 // movements from the shared packs, and from single files named after their slot
 export async function loadMoves(assets) {
-  const out = {}, packs = await Promise.all(PLAYER_PACKS.map(p => assets.read(p))), own = await Promise.all(Object.keys(MOVES).map(k => assets.read(`animations/player/${MOVES[k].file || k}`)));
+  const out = {}, packs = await Promise.all(PLAYER_PACKS.map(p => assets.read(p))), files = ['axe_swing', 'get_up', 'throw'], one = Object.fromEntries(await Promise.all(files.map(async f => [f, await assets.read(`animations/player/${f}`)]))), own = Object.keys(MOVES).map(k => one[MOVES[k].file || k]);
   Object.keys(MOVES).forEach((k, i) => { const f = own[i]; if (f?.animations.length) { const c = f.animations.reduce((a, b) => b.duration > a.duration ? b : a); out[k] = { clip: c, scene: f.scene, source: 'own file' }; return; } for (const p of packs) { const c = p?.animations.find(a => a.name === (MOVES[k].from || k)); if (c) { out[k] = { clip: c, scene: p.scene, source: 'shared pack' }; break; } } });
   return { moves: out, missing: Object.keys(MOVES).filter(k => !out[k]) };
 }

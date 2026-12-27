@@ -3,7 +3,8 @@
 import { Rival } from './aiRivals.js';
 import { G } from './physics.js';
 
-const STATES = ['run', 'stumble', 'down'], ITEMS = ['axe', 'lasso', 'slipper', 'oil', 'banana', 'pepper'], STATUS = ['racing', 'finished', 'out'];
+const STATES = ['run', 'stumble', 'down'], ITEMS = ['axe', 'lasso', 'slipper', 'oil', 'banana', 'pepper', 'water', 'tea', 'drum', 'lamp', 'hat', 'balloon'], STATUS = ['racing', 'finished', 'out'];
+const FUN = ['ride', 'off', 'shake', 'drink', 'tea', 'drum', 'splash', 'squash', 'swap', 'balloon', 'blind', 'say'];
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => v < a ? a : v > b ? b : v, f2 = v => Math.round(v * 100) / 100, f3 = v => Math.round(v * 1000) / 1000;
 const NOTE = { axe: 'axe hits', kick: 'kick lands', slipper: 'slipper hits' };
 
@@ -29,7 +30,7 @@ export class Link {
       if (r.fresh) { const cur = r.body === r.foot ? -1 : r.body.id; if (cur !== a[14]) this.ride(r, a); }
       const b = r.body, age = clamp(R.t - a[1], 0, .35), v = w.vel(b.b), up = !!(a[11] & 8), tx = a[2] + a[5] * age, tz = a[4] + a[7] * age, ty = a[3] + (up ? a[6] * age : a[6] * age - G * age * age / 2), dx = tx - b.p[0], dy = ty - b.p[1], dz = tz - b.p[2], l = Math.hypot(dx, dz), turn = wrap(a[8] + a[22] * age - b.yaw);
       if (!b.b.IsActive()) w.rest(b.b, false);
-      if (l > 3.5 || Math.abs(dy) > 1.8) { w.place(b.b, tx, ty + b.off + .03, tz, b.S.len ? a[8] : 0); w.setVel(b.b, a[5], a[6], a[7]); if (!b.S.len) b.yaw = a[8]; r.jumped = (r.jumped || 0) + 1; }
+      if (r.on) { /* the one below carries this body */ } else if (l > 3.5 || Math.abs(dy) > 1.8) { w.place(b.b, tx, ty + b.off + .03, tz, b.S.len ? a[8] : 0); w.setVel(b.b, a[5], a[6], a[7]); if (!b.S.len) b.yaw = a[8]; r.jumped = (r.jumped || 0) + 1; }
       else { const k = .18, c = l > 1 ? 1 / l : 1, gx = a[5] + dx * c * 4, gz = a[7] + dz * c * 4, vy = up ? v[1] : v[1] + (a[6] - G * age + dy * 3 - v[1]) * .15; w.setVel(b.b, v[0] + (gx - v[0]) * k, vy, v[2] + (gz - v[2]) * k); if (!b.S.len) b.yaw = wrap(b.yaw + turn * .15); else if (Math.abs(turn) > .7) { const p = w.pos(b.b); w.place(b.b, p[0], p[1], p[2], a[8]); } else w.setSpin(b.b, 0, clamp(b.spin + turn * 4, -4, 4), 0); }
       if (r.fresh) { r.fresh = false; const s = STATES[a[12]]; if (s !== b.state) { if (s === 'run') { b.state = 'run'; b.left = 0; } else b.set(s, a[13]); } b.energy = a[16]; r.item = ITEMS[a[17]] || null; r.uses = a[18]; r.penalty = a[19]; while (r.gate < a[15]) { if (R.sectors.includes(r.gate)) r.splits.push(R.t); r.gate++; } const st = STATUS[a[20]]; if (st !== r.state) { r.state = st; if (st === 'finished') { r.total = a[21]; r.time = a[21] - a[19]; R.note('finish', { who: r.name, time: f2(r.time), penalty: r.penalty }); } else if (st === 'out') { r.why = 'Out'; R.note('out', { who: r.name }); } } }
       b.read();
@@ -40,11 +41,12 @@ export class Link {
   // something somebody else did
   event(m) {
     const R = this.R, I = R.items, r = this.by.get(m.by), q = this.by.get(m.on); if (!r || !r.far) return;
-    if (m.k === 'act') { r.act = { id: m.id, t: R.t }; if (q) q.warn = { t: R.t, by: r.name, id: m.id === 'special' ? 'kick' : m.id }; if (m.id === 'lasso' || m.id === 'slipper') I.pending.push({ at: R.t + Math.max(0, m.wind || 0), f: () => I.throw(r, m.id, q, true) }); }
+    if (m.k === 'act' && FUN.includes(m.id)) { const L = (Array.isArray(m.list) ? m.list : []).map(n => this.by.get(n)).filter(Boolean), p = m.p; if (m.id === 'ride') { if (q) I.hop(r, q, true); } else if (m.id === 'off') I.off(r, m.why === 'thrown' ? 'thrown' : m.why === 'gone' ? 'gone' : 'leaps', true); else if (m.id === 'shake') { if (q && q.on === r) I.off(q, 'thrown', true); } else if (m.id !== 'swap' || Array.isArray(p) && p.length === 6 && p.every(Number.isFinite)) { if (m.id === 'splash') r.act = { id: 'water', t: R.t }; I.fun(r, m.id, L, p, true); } }
+    else if (m.k === 'act') { r.act = { id: m.id, t: R.t }; if (q) q.warn = { t: R.t, by: r.name, id: m.id === 'special' ? 'kick' : m.id }; if (m.id === 'lasso' || m.id === 'slipper') I.pending.push({ at: R.t + Math.max(0, m.wind || 0), f: () => I.throw(r, m.id, q, true) }); }
     else if (m.k === 'hit' && q) { if (!q.far && q.state === 'racing' && Array.isArray(m.J)) { const b = q.body, J = m.J.map(v => clamp(+v || 0, -900, 900)), dv = Math.hypot(...J) / b.S.m, l = Math.hypot(J[0], J[2]) || 1; if (!b.b.IsActive()) R.w.rest(b.b, false); R.w.push(b.b, ...J); if (m.what === 'kick') b.knock(dv, 'kick'); else if (!b.is('down')) b.set('stumble', clamp(+m.left || .4, 0, 1.5)); if (m.what === 'slipper') b.head = R.t; b.lastHit = { t: R.t, p: I.chest(b), n: [J[0] / l, 0, J[2] / l], dv, by: r.name }; q.stop = R.t; } R.note(NOTE[m.what] || 'hit', { who: r.name, on: q.name }); }
     else if (m.k === 'rope' && q) { if (!I.ropes.some(p => p.a === r && p.b === q)) I.tie(r, q); }
     else if (m.k === 'loose') { const p = I.ropes.find(p => p.a.n === m.a && p.b.n === m.b); if (p) I.loose(p, ['snaps', 'let go', 'catches on something', 'is cut with the axe'].includes(m.why) ? m.why : 'let go', true); }
-    else if (m.k === 'crate') { const c = I.crates[m.c]; if (c && c.item) { c.item = null; I.lid(c, r.body.v); R.note('picks up', { who: r.name, what: m.what }); } }
+    else if (m.k === 'crate') { const c = I.crates[m.c]; if (c && c.item) { I.take(c); R.note('picks up', { who: r.name, what: m.what }); } }
     else if (m.k === 'drop') { if (I.lying.length < 80 && (m.id === 'oil' || m.id === 'banana') && [m.x, m.y, m.z, m.yaw, ...(m.n || [NaN])].every(Number.isFinite)) I.lay(r, m.id, { x: m.x, y: m.y, z: m.z, n: m.n, yaw: m.yaw }); }
     else if (m.k === 'smash') { const o = R.barriers[m.b]; if (o && o.whole && o.body && !o.gone) { o.gone = true; R.smash(o, { a: r.body.o, b: o, close: clamp(+m.close || 4, 0, 14), impulse: 90, n: m.n, p: m.p }); } }
   }

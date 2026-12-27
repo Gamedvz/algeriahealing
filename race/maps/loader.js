@@ -20,24 +20,7 @@ export class Assets {
     }
     return this.ktx2;
   }
-  // online copy: one download per map (pack.bin, listed in pack.json); each file is handed over as soon as its bytes are in
-  async unpack() {
-    const index = await fetch(this.base + 'pack.json').then(r => { if (!r.ok) throw new Error(`Could not load the map files (${r.status})`); return r.json(); }), wait = {};
-    for (const f in index) { wait[f] = {}; wait[f].done = new Promise((ok, no) => Object.assign(wait[f], { ok, no })); wait[f].done.catch(() => {}); }
-    (async () => { try {
-      const r = await fetch(this.base + 'pack.bin'); if (!r.ok) throw new Error(`Could not load the map files (${r.status})`);
-      const all = new Uint8Array(Object.values(index).reduce((n, [o, l]) => Math.max(n, o + l), 0)), left = Object.entries(index).sort((a, b) => a[1][0] - b[1][0]); let n = 0;
-      const hand = () => { while (left.length && left[0][1][0] + left[0][1][1] <= n) { const [f, [o, l]] = left.shift(); wait[f].ok(all.slice(o, o + l).buffer); } };
-      if (r.body) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; all.set(value, n); n += value.length; hand(); } } else { const b = new Uint8Array(await r.arrayBuffer()); all.set(b); n = b.length; hand(); }
-      if (left.length) throw new Error('The map download stopped early');
-    } catch (e) { for (const f in wait) wait[f].no(e); } })();
-    return wait;
-  }
   async fetch(path, onBytes) {
-    if (!this.base.includes('/maps/')) return this.fetchOne(path, onBytes); const w = (await (this.pack ||= this.unpack()))[path]; if (!w) throw new Error(`Could not load ${path}`);
-    const b = await w.done; onBytes?.(b.byteLength); return b;
-  }
-  async fetchOne(path, onBytes) {
     const r = await fetch(this.base + path);
     if (!r.ok) throw new Error(`Could not load ${path} (${r.status})`);
     if (!r.body) { const b = await r.arrayBuffer(); onBytes?.(b.byteLength); return b; }
