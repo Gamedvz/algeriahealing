@@ -85,18 +85,16 @@ const Paint = {
   text(m, P, n, t, u, v, h, c, fat = .20) {
     const R = fat / 2; for (const q of t) { const [w, ...L] = GLYPH[q]; for (const l of L) l.forEach((a, i) => { const p = [u + a[0] * h, v + (a[1] * (1 - fat) + R) * h]; this.poly(m, P, n, Array.from({ length: 10 }, (_, k) => [p[0] + Math.cos(k / 10 * TAU) * R * h, p[1] + Math.sin(k / 10 * TAU) * R * h]), c); if (!i) return; const b = l[i - 1], o = [u + b[0] * h, v + (b[1] * (1 - fat) + R) * h], dx = p[0] - o[0], dy = p[1] - o[1], k = R * h / (Math.hypot(dx, dy) || 1); this.poly(m, P, n, [[o[0] - dy * k, o[1] + dx * k], [p[0] - dy * k, p[1] + dx * k], [p[0] + dy * k, p[1] - dx * k], [o[0] + dy * k, o[1] - dx * k]], c); }); u += (w + .17) * h; }
   },
-  emblem(m, P, n, u, v, r, c) {                                // red crescent and star
-    const N = 18, a0 = .62, out = i => { const a = lerp(a0, TAU - a0, i / N); return [u + Math.cos(a) * r, v + Math.sin(a) * r]; }, ix = .22 * r, ir = Math.hypot(Math.cos(a0) * r - ix, Math.sin(a0) * r), b0 = Math.atan2(Math.sin(a0) * r, Math.cos(a0) * r - ix), inn = i => { const a = lerp(b0, TAU - b0, i / N); return [u + ix + Math.cos(a) * ir, v + Math.sin(a) * ir]; };
-    for (let i = 0; i < N; i++) this.poly(m, P, n, [out(i), out(i + 1), inn(i + 1), inn(i)], c); const s = r * .46, cx = u + .42 * r; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + Math.PI, p = (q, R) => [cx + Math.cos(q) * R, v + Math.sin(q) * R]; this.poly(m, P, n, [[cx, v], p(a - TAU / 10, s * .382), p(a, s), p(a + TAU / 10, s * .382)], c); }
-  },
-  flag(m, P, n, h) { const w = h * .75; this.poly(m, P, n, [[-w, 0], [0, 0], [0, h], [-w, h]], [0, 106, 58]); this.poly(m, P, n, [[0, 0], [w, 0], [w, h], [0, h]], [248, 248, 246]); this.emblem(m, (u, v) => V.mad(P(u, v), n, .012), n, 0, h / 2, h * .25, [206, 18, 44]); },
+  // a plain round sign, and two-coloured cloth for the street lines
+  emblem(m, P, n, u, v, r, c) { this.poly(m, P, n, Array.from({ length: 18 }, (_, i) => [u + Math.cos(i / 18 * TAU) * r, v + Math.sin(i / 18 * TAU) * r]), c); },
+  flag(m, P, n, h) { const w = h * .75; this.poly(m, P, n, [[-w, 0], [0, 0], [0, h], [-w, h]], [238, 150, 36]); this.poly(m, P, n, [[0, 0], [w, 0], [w, h], [0, h]], [44, 104, 176]); },
 };
 
 Object.assign(Scenery, {
   // the start banner of every map
   startBanner(F, w, top, m) {
-    const y0 = top - .55, H = 1.55, h = .84, t = 'ALGERIA IS HEALING', green = [0, 112, 62], white = [250, 250, 247], red = [206, 18, 44], tw = Paint.width(t) * h, k = Math.min(1, (2 * w - 3.6) / tw), X = tw * k / 2 + 1.35 * k;
-    for (const b of [-1, 1]) { const at = o => (u, v) => F.P(b * u, y0 + v, b * (.44 + o)), n = F.R([0, 0, b]), W = w - .06; Paint.poly(m, at(0), n, [[-W, 0], [W, 0], [W, H], [-W, H]], white); for (const s of [-1, 1]) Paint.poly(m, at(.01), n, [[s * W, 0], [s * (X + .75), 0], [s * (X + .55), H], [s * W, H]], green); for (const [a, c] of [[0, green], [H - .10, green]]) Paint.poly(m, at(.012), n, [[-W, a], [W, a], [W, a + .10], [-W, a + .10]], c); Paint.text(m, at(.02), n, t, -tw * k / 2, (H - h * k) / 2, h * k, green); for (const s of [-1, 1]) Paint.emblem(m, at(.02), n, s * X, H / 2, .40 * k, red); }
+    const y0 = top - .55, H = 1.55, h = .84, t = 'ALGERIA IS HEALING', blue = [30, 82, 146], white = [250, 246, 232], sun = [240, 156, 30], tw = Paint.width(t) * h, k = Math.min(1, (2 * w - 3.6) / tw), X = tw * k / 2 + 1.35 * k;
+    for (const b of [-1, 1]) { const at = o => (u, v) => F.P(b * u, y0 + v, b * (.44 + o)), n = F.R([0, 0, b]), W = w - .06; Paint.poly(m, at(0), n, [[-W, 0], [W, 0], [W, H], [-W, H]], white); for (const s of [-1, 1]) Paint.poly(m, at(.01), n, [[s * W, 0], [s * (X + .75), 0], [s * (X + .55), H], [s * W, H]], blue); for (const [a, c] of [[0, blue], [H - .10, blue]]) Paint.poly(m, at(.012), n, [[-W, a], [W, a], [W, a + .10], [-W, a + .10]], c); Paint.text(m, at(.02), n, t, -tw * k / 2, (H - h * k) / 2, h * k, blue); for (const s of [-1, 1]) Paint.emblem(m, at(.02), n, s * X, H / 2, .40 * k, sun); }
   },
   house(m, h) {
     const F = this.at(h), { W, N } = F, low = h.fl < 1, H = low ? 3.7 + (h.v % 3) * .3 : 4.6 + h.fl * 3.3, top = H + .75, off = low ? 4.6 : 0, w = h.w, d = h.d, c = h.c, dim = c.map(v => v * .94), U = h.s * 520;
@@ -122,7 +120,7 @@ Object.assign(Scenery, {
   theatre(T, m, h) {
     const F = this.at(h), { W, N } = F, c = [246, 230, 198], w = h.w, d = h.d, sh = [74, 62, 58]; this.block(m, F, 0, -.5, w - 2, d - .5, -4, 13.5, c); for (const s of [-1, 1]) { this.block(m, F, s * (w - 2.2), 0, 2.2, d, -4, 15, c); this.arch(m, F, s * (w - 2.2), .8, 1, 2.4, d + .02, sh); this.arch(m, F, s * (w - 2.2), 6.6, .9, 2.2, d + .02, [70, 100, 124]); this.dome(m, W(s * (w - 2.2), 15, 0), 2.3, [196, 120, 70]); }
     for (let i = -2; i <= 2; i++) { this.arch(m, F, i * 3.6, .8, 1.15, 2.6, d - .98, sh); this.arch(m, F, i * 3.6, 6.4, 1.05, 2.7, d - .98, [70, 100, 124]); } for (let i = 0; i < 6; i++) m.cyl([[W((i - 2.5) * 3.6, 5.6, d - .5), .34], [W((i - 2.5) * 3.6, 5.9, d - .5), .24], [W((i - 2.5) * 3.6, 10.6, d - .5), .21], [W((i - 2.5) * 3.6, 11.1, d - .5), .38]], 10, [252, 244, 224], 250); this.block(m, F, 0, d - .6, w - 4.4, .62, 5.1, 5.6, [252, 244, 224]); this.block(m, F, 0, d - .6, w - 4.4, .62, 11.1, 11.9, [252, 244, 224]);
-    const n = N([0, 0, 1]); Paint.poly(m, (u, v) => W(u, v, d - .4), n, [[-6, 13.4], [6, 13.4], [0, 16.6]], [252, 244, 224]); Paint.emblem(m, (u, v) => W(u, v, d - .36), n, 0, 14.5, .7, [206, 18, 44]);
+    const n = N([0, 0, 1]); Paint.poly(m, (u, v) => W(u, v, d - .4), n, [[-6, 13.4], [6, 13.4], [0, 16.6]], [252, 244, 224]); Paint.emblem(m, (u, v) => W(u, v, d - .36), n, 0, 14.5, .7, [240, 156, 30]);
   },
   minaret(T, m, h) { const F = this.at(h), { W } = F, c = T.env.id === 'steppe' ? [232, 206, 166] : [250, 246, 236]; this.block(m, F, 0, -6, 9, 6, -5, 8.5, c); this.dome(m, W(0, 8.5, -6), 4, [240, 238, 230], 18); this.block(m, F, 6.5, 1, 2, 2, -5, 23, c); this.teeth(m, F, 4.5, 8.5, 23, 2.85, c); this.block(m, F, 6.5, 1, 1, 1, 23, 27, c); this.dome(m, W(6.5, 27, 1), 1.05, [40, 122, 92]); m.bar(W(6.5, 28, 1), W(6.5, 30.2, 1), .06, 5, [214, 170, 60], 250); this.tiles(m, F, 4.6, 8.4, 20.6, 3.03, .95); for (const y of [7, 12, 16.4]) this.arch(m, F, 6.5, y, .55, 1.5, 3.03, [70, 80, 96], 1); this.teeth(m, F, -9, 4.4, 8.5, -.15, c); for (const x of [-6, -2, 2]) this.arch(m, F, x, 0, 1.1, 2.8, .03, [72, 70, 72], 1); },
   // Santa Cruz: a stone fort above the town, and the white chapel tower beside it
