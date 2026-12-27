@@ -16,7 +16,7 @@ export class Net {
   take(m) {
     if (m.t === 'hi') { if (m.v !== V) { this.quit(); return this.on('fail', 'There is a new version. Close this page and open it again'); } this.pings = []; this.off = m.s - performance.now(); for (let i = 0; i < 5; i++) setTimeout(() => this.ping(), i * 120); clearInterval(this.beat); this.beat = setInterval(() => { this.ping(); if (this.ws && performance.now() - this.heard > 9000) this.ws.close(); }, 2500); this.send(this.key ? { t: 'join', code: this.room.code, key: this.key } : this.want); }
     else if (m.t === 'pong') { const t = performance.now(), rtt = t - m.c; this.pings.push([rtt, m.s + rtt / 2 - t]); if (this.pings.length > 12) this.pings.shift(); const b = this.pings.reduce((a, q) => q[0] < a[0] ? q : a); this.off = b[1]; this.rtt = b[0]; }
-    else if (m.t === 'in') { const other = this.me !== m.n && this.key; this.me = m.n; this.key = m.key; this.state = 'in'; this.since = performance.now(); this.room = { ...this.room, code: m.code }; if (other) this.on('moved'); }
+    else if (m.t === 'in') { const other = this.key && (this.me !== m.n || this.key !== m.key); this.me = m.n; this.key = m.key; this.state = 'in'; this.since = performance.now(); this.room = { ...this.room, code: m.code }; if (other) this.on('moved'); }
     else if (m.t === 'room') { this.room = m; this.on('room'); }
     else if (m.t === 'none' || m.t === 'err') { if (this.state === 'in') return this.on('note', m.m); this.quit(); this.on('fail', m.m); }
     else this.on(m.t, m);

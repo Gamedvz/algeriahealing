@@ -3,7 +3,7 @@
    This program only keeps the rooms, starts the races at the same moment for everybody and passes the messages on. It never touches the rooms of the first game. */
 const crypto = require('crypto');
 const MAPS = ['canyon_valleys', 'mountain_forest', 'algiers_city', 'desert_dunes', 'port_industrial', 'subway_tunnels'], SKINS = ['Yacine', 'Omar', 'Sara', 'Rami', 'Lina', 'Bilal'];
-const SEATS = 6, ROOMS = 60, V = 1, BEAT = 66, KEEP = 25000, LOAD = 40000, QUIET = 2500, LONGEST = 330000, EVENTS = ['act', 'hit', 'rope', 'loose', 'crate', 'drop', 'smash'];
+const SEATS = 6, ROOMS = 60, V = 1, BEAT = 66, KEEP = 25000, LOAD = 40000, QUIET = 2500, LONGEST = 330000, ALONE = +process.env.ALONE || 20000, EVENTS = ['act', 'hit', 'rope', 'loose', 'crate', 'drop', 'smash'];
 const now = () => performance.now(), code = n => { const A = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; let s = ''; for (const b of crypto.randomBytes(n)) s += A[b % 31]; return s; };
 const clean = n => String(n || '').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const flat = (o, deep = 0) => o === null || typeof o === 'boolean' || typeof o === 'number' && Number.isFinite(o) || typeof o === 'string' && o.length < 40 || deep < 3 && typeof o === 'object' && Object.keys(o).length < 16 && Object.values(o).every(v => flat(v, deep + 1));
@@ -11,10 +11,12 @@ const flat = (o, deep = 0) => o === null || typeof o === 'boolean' || typeof o =
 module.exports = function race3d({ log = () => {} } = {}) {
   const rooms = new Map(), all = new Set();
   class Room {
-    constructor(k) { this.code = k; this.seats = []; this.phase = 'lobby'; this.map = MAPS[0]; this.bots = true; this.host = 0; this.slots = []; this.race = 0; this.made = now(); }
+    constructor(k) { this.code = k; this.seats = []; this.phase = 'lobby'; this.map = MAPS[0]; this.bots = true; this.host = 0; this.slots = []; this.race = 0; this.made = now(); this.pub = false; this.begins = 0; this.had = 0; }
+    // a room for strangers starts by itself: soon when two are here, a little later with computer runners for one alone
+    plan() { if (!this.pub || this.phase !== 'lobby') { this.begins = this.had = 0; return; } const t = now(), n = this.seats.filter(s => s.c).length; if (n < 2) { if (n && !this.race && !this.begins) this.begins = t + ALONE; else if (this.race || !n) this.begins = 0; } else { const want = t + (n >= SEATS ? 5000 : this.race ? 16000 : 12000); this.begins = this.begins && this.had > 1 ? Math.min(this.begins, want) : want; if (n > this.had) this.begins = Math.max(this.begins, t + 5000); } this.had = n; }
     send(o) { for (const s of this.seats) if (s.c) s.c.send(o); }
     seat(c) { return this.seats.find(s => s.c === c); }
-    tell() { this.send({ t: 'room', code: this.code, phase: this.phase, map: this.map, bots: this.bots, host: this.host, race: this.race, seats: this.seats.map(s => ({ n: s.n, name: s.name, skin: s.skin, on: !!s.c, ready: s.ready, done: s.done, wins: s.wins })), slots: this.slots }); }
+    tell() { this.plan(); this.send({ t: 'room', pub: this.pub, begins: this.begins, code: this.code, phase: this.phase, map: this.map, bots: this.bots, host: this.host, race: this.race, seats: this.seats.map(s => ({ n: s.n, name: s.name, skin: s.skin, on: !!s.c, ready: s.ready, done: s.done, wins: s.wins })), slots: this.slots }); }
     name(want, me) { const base = clean(want) || 'Runner'; let n = base; for (let k = 2; this.seats.some(s => s !== me && s.name.toLowerCase() === n.toLowerCase()); k++) n = base.slice(0, 12) + ' ' + k; return n; }
     join(c, m) {
       const old = typeof m.key === 'string' && this.seats.find(s => s.key === m.key); if (old) { if (old.c && old.c !== c) { const q = old.c; q.room = null; q.kill(); } old.c = c; c.room = this; old.heard = now(); if (m.fresh) this.bot(old.n); c.send({ t: 'in', code: this.code, n: old.n, key: old.key }); if (this.phase === 'race' && !m.fresh) c.send({ t: 'go', race: this.race, at: this.at }); return this.tell(); }
@@ -25,22 +27,27 @@ module.exports = function race3d({ log = () => {} } = {}) {
     leave(s) { const i = this.seats.indexOf(s); if (i < 0) return; if (s.c) s.c.room = null; this.seats.splice(i, 1); if (!this.seats.length) { rooms.delete(this.code); return; } this.bot(s.n); if (this.host === s.n) this.pass(); this.check(); this.tell(); }
     bot(n) { if (this.phase === 'lobby') return; const q = this.slots.find(x => x.n === n); if (q) q.bot = true; }
     pass() { const t = now(), L = this.seats.filter(s => s.c && s.n !== this.host), P = L.filter(s => this.phase !== 'race' || !this.slots.find(q => q.n === s.n)?.bot && t - s.heard < QUIET); const s = P[0] || L[0]; if (s) this.host = s.n; }
-    start() { this.phase = 'load'; this.race++; this.t = now(); this.snap = new Map(); for (const s of this.seats) { s.ready = s.done = false; } this.slots = this.seats.map(s => ({ n: s.n, name: s.name, skin: s.skin, bot: false }));
+    start() { if (this.pub && this.race) { const L = MAPS.filter(m => m !== this.map); this.map = L[crypto.randomInt(L.length)]; } this.phase = 'load'; this.race++; this.t = now(); this.snap = new Map(); for (const s of this.seats) { s.ready = s.done = false; } this.slots = this.seats.map(s => ({ n: s.n, name: s.name, skin: s.skin, bot: false }));
       if (this.bots) for (let n = 0; n < SEATS; n++) if (!this.slots.some(s => s.n === n)) { const k = SKINS.findIndex((_, i) => !this.slots.some(s => s.skin === i)); let name = SKINS[k]; if (this.slots.some(s => s.name.toLowerCase() === name.toLowerCase())) name += ' 2'; this.slots.push({ n, name, skin: k, bot: true }); }
       this.slots.sort((a, b) => a.n - b.n); this.tell(); this.send({ t: 'load', race: this.race, map: this.map, seed: crypto.randomInt(1, 1e6), slots: this.slots }); }
     racing() { return this.seats.filter(s => this.slots.some(q => q.n === s.n && !q.bot)); }
     check() { const L = this.racing(), t = now(); if (this.phase === 'load') { if (!L.length) { this.phase = 'lobby'; return; } if (L.every(s => s.ready || !s.c) && L.some(s => s.ready) || t - this.t > LOAD) { this.phase = 'race'; this.at = t + 3600; for (const s of L) s.heard = t; if (!this.seats.find(s => s.n === this.host)?.ready) this.pass(); this.send({ t: 'go', race: this.race, at: this.at }); this.tell(); } }
       else if (this.phase === 'race' && (L.every(s => s.done || !s.c || t - s.heard > 20000) || t - this.at > LONGEST)) { this.phase = 'lobby'; this.tell(); } }
     step(t) { if (this.phase !== 'race' || !this.snap.size) return; const L = [...this.snap.values()]; this.snap.clear(); this.send({ t: 's', r: L }); }
-    tidy(t) { for (const s of [...this.seats]) if (!s.c && t - s.left > KEEP) this.leave(s); if (!rooms.has(this.code)) return; if (this.phase === 'race' && t > this.at + 1000) { const h = this.seats.find(s => s.n === this.host); if (!h || !h.c || t - h.heard > QUIET) { const was = this.host; this.pass(); if (this.host !== was) this.tell(); } } if (this.phase !== 'lobby') this.check(); }
+    tidy(t) { for (const s of [...this.seats]) if (!s.c && t - s.left > KEEP) this.leave(s); if (!rooms.has(this.code)) return; if (this.phase === 'race' && t > this.at + 1000) { const h = this.seats.find(s => s.n === this.host); if (!h || !h.c || t - h.heard > QUIET) { const was = this.host; this.pass(); if (this.host !== was) this.tell(); } } if (this.phase !== 'lobby') this.check(); else if (this.pub) this.meet(t); }
+    // somebody alone goes to where the others wait
+    meet(t) { if (this.begins && t >= this.begins) return this.start(); if (this.seats.length !== 1 || !this.seats[0].c) return; const o = lobby(this); if (!o || o.seats.length < 2 && o.made > this.made) return; const s = this.seats[0], c = s.c; this.seats = []; rooms.delete(this.code); c.room = null; o.join(c, { name: s.name, skin: s.skin }); }
   }
+  const lobby = not => [...rooms.values()].filter(r => r !== not && r.pub && r.phase === 'lobby' && r.seats.length < SEATS && r.seats.some(s => s.c)).sort((a, b) => b.seats.length - a.seats.length)[0];
   const H = {
+    // play with anyone: into the fullest room that is waiting, or a new one where the next player will come
+    quick(c, m) { if (c.room) return; const o = lobby(null); if (o) return o.join(c, m); if (rooms.size >= ROOMS) return c.err('All rooms are taken. Try again in a few minutes'); let k; do k = code(5); while (rooms.has(k)); const r = new Room(k); r.pub = true; r.map = MAPS[crypto.randomInt(MAPS.length)]; rooms.set(k, r); r.join(c, m); },
     ping(c, m) { c.send({ t: 'pong', c: m.c, s: now() }); },
     make(c, m) { if (c.room) return; if (rooms.size >= ROOMS) return c.err('All rooms are taken. Try again in a few minutes'); let k; do k = code(5); while (rooms.has(k)); const r = new Room(k); if (MAPS.includes(m.map)) r.map = m.map; rooms.set(k, r); r.join(c, m); },
     join(c, m) { if (c.room) return; const t = now(); c.tries = c.tries.filter(x => t - x < 60000); if (c.tries.length > 14) return c.err('Too many tries. Wait a minute'); c.tries.push(t); const r = rooms.get(String(m.code || '').toUpperCase().trim()); if (!r) return c.send({ t: 'none', m: 'There is no room with that code' }); r.join(c, m); },
     leave(c) { const r = c.room, s = r && r.seat(c); if (s) r.leave(s); },
-    set(c, m) { const r = c.room, s = r && r.seat(c); if (!s || r.phase !== 'lobby') return; if (Number.isInteger(m.skin) && m.skin >= 0 && m.skin < 6 && !r.seats.some(q => q !== s && q.skin === m.skin)) s.skin = m.skin; if (r.host === s.n) { if (MAPS.includes(m.map)) r.map = m.map; if (typeof m.bots === 'boolean') r.bots = m.bots; } r.tell(); },
-    start(c) { const r = c.room, s = r && r.seat(c); if (!s || r.host !== s.n || r.phase !== 'lobby') return; r.start(); },
+    set(c, m) { const r = c.room, s = r && r.seat(c); if (!s || r.phase !== 'lobby') return; if (Number.isInteger(m.skin) && m.skin >= 0 && m.skin < 6 && !r.seats.some(q => q !== s && q.skin === m.skin)) s.skin = m.skin; if (r.host === s.n && !r.pub) { if (MAPS.includes(m.map)) r.map = m.map; if (typeof m.bots === 'boolean') r.bots = m.bots; } r.tell(); },
+    start(c) { const r = c.room, s = r && r.seat(c); if (!s || r.phase !== 'lobby' || (r.pub ? r.seats.filter(q => q.c).length > 1 : r.host !== s.n)) return; r.start(); },
     ready(c, m) { const r = c.room, s = r && r.seat(c); if (!s || m.race !== r.race || r.phase === 'lobby') return; s.ready = true; if (r.phase === 'race') c.send({ t: 'go', race: r.race, at: r.at }); else { r.check(); if (r.phase === 'load') r.tell(); } },
     done(c, m) { const r = c.room, s = r && r.seat(c); if (!s || m.race !== r.race || r.phase !== 'race' || s.done) return; s.done = true; if (m.won === true) s.wins++; r.tell(); r.check(); },
     // where runners are. A phone may speak for its own runner; the host also for the computer's
