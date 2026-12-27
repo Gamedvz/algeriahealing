@@ -3,8 +3,8 @@
 import { Rival } from './aiRivals.js';
 import { G } from './physics.js';
 
-const STATES = ['run', 'stumble', 'down'], ITEMS = ['axe', 'lasso', 'slipper', 'oil', 'banana', 'pepper', 'water', 'tea', 'drum', 'lamp', 'hat', 'balloon'], STATUS = ['racing', 'finished', 'out'];
-const FUN = ['ride', 'off', 'shake', 'drink', 'tea', 'drum', 'splash', 'squash', 'swap', 'balloon', 'blind', 'say'];
+const STATES = ['run', 'stumble', 'down'], ITEMS = ['axe', 'lasso', 'slipper', 'oil', 'banana', 'pepper', 'water', 'tea', 'drum', 'lamp', 'hat', 'balloon', 'magnet', 'lemon', 'bubble', 'rocket', 'khamsa'], STATUS = ['racing', 'finished', 'out'];
+const FUN = ['ride', 'off', 'shake', 'drink', 'tea', 'drum', 'splash', 'squash', 'swap', 'balloon', 'blind', 'say', 'block', 'khamsa', 'rocket', 'steal', 'lemon', 'trap', 'bump'];
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => v < a ? a : v > b ? b : v, f2 = v => Math.round(v * 100) / 100, f3 = v => Math.round(v * 1000) / 1000;
 const NOTE = { axe: 'axe hits', kick: 'kick lands', slipper: 'slipper hits' };
 
